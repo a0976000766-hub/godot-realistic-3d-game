@@ -113,11 +113,15 @@ def build_terrain():
                                     size=140.0, location=(0, 0, 0))
     grid = bpy.context.active_object
     grid.name = "Terrain"
-    # Grid lies in local XY; local +Z becomes world +Y after -90deg X rotation.
-    # Local (x, y) -> world (x, -y). Displace local Z by height.
+    # Grid already lies in Blender's local XY plane with +Z as height
+    # (Blender is Z-up). The glTF exporter converts Z-up to Y-up itself,
+    # so do NOT rotate the object: a -90deg X rotation here gets written
+    # into the GLB node on top of the already-converted mesh data, which
+    # made Godot render the terrain as a vertical wall (2026-12-11 bug:
+    # blue ocean in front, white fogged wall behind, player walking on
+    # invisible-but-correct collision). Displace local Z by height.
     for v in grid.data.vertices:
         v.co.z = terrain_height(v.co.x, -v.co.y)
-    grid.rotation_euler = (math.radians(-90), 0, 0)
     for p in grid.data.polygons:
         p.use_smooth = True
     grid.data.materials.append(MAT["sand"])
