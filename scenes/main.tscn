@@ -1,8 +1,17 @@
-[gd_scene load_steps=6 format=3 uid="uid://godotrealistic3dmain"]
+[gd_scene load_steps=15 format=3 uid="uid://godotrealistic3dmain"]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/island.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/systems/inventory.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/systems/quest.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/systems/save_system.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/systems/interaction.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/ui/main_menu.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ending.tscn" id="12"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.35, 0.55, 0.8, 1)
@@ -39,3 +48,27 @@ shadow_enabled = true
 
 [node name="Player" parent="." instance=ExtResource("2")]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, -40, 1.5, 40)
+
+[node name="Systems" type="Node" parent="."]
+
+[node name="Inventory" type="Node" parent="Systems"]
+script = ExtResource("4")
+
+[node name="Quest" type="Node" parent="Systems"]
+script = ExtResource("5")
+
+[node name="SaveSystem" type="Node" parent="Systems"]
+script = ExtResource("6")
+
+[node name="Interaction" type="Node" parent="Systems"]
+script = ExtResource("7")
+
+[node name="HUD" parent="." instance=ExtResource("8")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("9")]
+
+[node name="MainMenu" parent="." instance=ExtResource("10")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("11")]
+
+[node name="Ending" parent="." instance=ExtResource("12")]
