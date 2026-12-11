@@ -1,4 +1,4 @@
-[gd_scene load_steps=61 format=3 uid="uid://lostislandmap01"]
+[gd_scene load_steps=67 format=3 uid="uid://lostislandmap01"]
 
 [ext_resource type="PackedScene" path="res://assets/models/terrain.glb" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/palm_tree.glb" id="2"]
@@ -12,15 +12,25 @@
 [ext_resource type="PackedScene" path="res://assets/models/stele.glb" id="10"]
 [ext_resource type="PackedScene" path="res://assets/models/altar_stone.glb" id="11"]
 [ext_resource type="Script" path="res://scripts/island/terrain_collision.gd" id="terrain_col"]
+[ext_resource type="Shader" path="res://shaders/terrain_splat.gdshader" id="shader_terrain"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="shader_water"]
+[ext_resource type="Texture2D" path="res://assets/textures/coast_sand_01_diff_1k.jpg" id="tex_coast_sand_01_diff_1k"]
+[ext_resource type="Texture2D" path="res://assets/textures/brown_mud_leaves_01_diff_1k.jpg" id="tex_brown_mud_leaves_01_diff_1k"]
+[ext_resource type="Texture2D" path="res://assets/textures/aerial_rocks_02_diff_1k.jpg" id="tex_aerial_rocks_02_diff_1k"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ocean"]
 size = Vector2(400, 400)
+subdivide_width = 48
+subdivide_depth = 48
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ocean"]
-transparency = 1
-albedo_color = Color(0.1, 0.35, 0.55, 0.75)
-roughness = 0.3
-metallic = 0.1
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]
+shader = ExtResource("shader_terrain")
+shader_parameter/albedo_sand = ExtResource("tex_coast_sand_01_diff_1k")
+shader_parameter/albedo_grass = ExtResource("tex_brown_mud_leaves_01_diff_1k")
+shader_parameter/albedo_rock = ExtResource("tex_aerial_rocks_02_diff_1k")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+shader = ExtResource("shader_water")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_0"]
 size = Vector3(3.500, 1.000, 2.000)
@@ -193,10 +203,15 @@ script = ExtResource("terrain_col")
 
 [node name="TerrainMesh" parent="Terrain" instance=ExtResource("1")]
 
+[node name="Terrain" parent="Terrain/TerrainMesh"]
+surface_material_override/0 = SubResource("ShaderMaterial_terrain")
+surface_material_override/1 = SubResource("ShaderMaterial_terrain")
+surface_material_override/2 = SubResource("ShaderMaterial_terrain")
+
 [node name="Ocean" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 0.150, 0.000)
 mesh = SubResource("PlaneMesh_ocean")
-surface_material_override/0 = SubResource("StandardMaterial3D_ocean")
+surface_material_override/0 = SubResource("ShaderMaterial_water")
 
 [node name="Beach" type="Node3D" parent="."]
 
