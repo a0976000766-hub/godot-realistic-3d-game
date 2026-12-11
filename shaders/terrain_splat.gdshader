@@ -6,6 +6,13 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // sand/grass/rock boundary is a natural gradient instead of the
 // old per-polygon zigzag. Works in the Compatibility renderer.
 // Textures are sampled in world XZ, so no UV stretching on slopes.
+//
+// NOTE (2026-12-12): world position / world normal MUST be computed
+// in vertex() and passed via varyings. The first version read
+// MODEL_MATRIX directly in fragment(); it rendered fine on desktop
+// OpenGL but the terrain came out flat white on WebGL, so the
+// fragment-stage MODEL_MATRIX use is not portable. Varyings are the
+// safe pattern on every backend.
 uniform sampler2D albedo_sand : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D albedo_grass : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D albedo_rock : source_color, filter_linear_mipmap, repeat_enable;
@@ -17,6 +24,9 @@ uniform float slope_rock = 0.72; // world NORMAL.y below this -> rock
 uniform float roughness_sand = 0.95;
 uniform float roughness_grass = 0.9;
 uniform float roughness_rock = 0.85;
+
+varying vec3 world_pos;
+varying vec3 world_normal;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -35,9 +45,14 @@ float vnoise(vec2 p) {
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
 void fragment() {
-	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	vec3 wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 wp = world_pos;
+	vec3 wn = normalize(world_normal);
 	vec2 tuv = wp.xz * tex_scale;
 	// Two-octave noise breaks up the height bands into irregular patches.
 	float n = vnoise(tuv * 3.0) * 0.6 + vnoise(tuv * 7.0) * 0.4;
