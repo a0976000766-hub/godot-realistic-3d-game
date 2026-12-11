@@ -27,7 +27,14 @@ class StickControl extends Control:
 	var _press_pos := Vector2.ZERO
 	var _finger_pos := Vector2.ZERO
 	var _move_mode := false
-	var _grab_offset := Vector2.ZERO
+	# Finger and control positions (canvas coordinates) at press time.
+	# Dragging moves the control by the finger DELTA from this point,
+	# so no viewport-size division is involved: on the phone web build
+	# get_viewport_rect().size does not match the expanded canvas, and
+	# dividing by it teleported the joystick to the top and the jump
+	# button off-screen.
+	var _press_finger_pos := Vector2.ZERO
+	var _press_top_left := Vector2.ZERO
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(260, 260)
@@ -63,7 +70,8 @@ class StickControl extends Control:
 				_press_time = Time.get_ticks_msec()
 				_press_pos = get_global_rect().position + event.position
 				_finger_pos = _press_pos
-				_grab_offset = _press_pos - get_global_rect().position
+				_press_finger_pos = _press_pos
+				_press_top_left = get_global_rect().position
 				_update_knob(touch.position)
 			elif touch.index == _drag_index:
 				if _move_mode:
@@ -84,12 +92,20 @@ class StickControl extends Control:
 					_update_knob(drag.position)
 
 	func _drag_to(finger: Vector2) -> void:
-		var top_left := finger - _grab_offset
-		var vp := get_viewport_rect().size
-		var at := clampf(top_left.y / vp.y, 0.08, 0.85)
-		anchor_top = at
-		anchor_bottom = at
-		position = Vector2(top_left.x - anchor_left * vp.x, 0)
+		var top_left := _press_top_left + (finger - _press_finger_pos)
+		top_left = _clamp_to_canvas(top_left)
+		anchor_left = 0.0
+		anchor_top = 0.0
+		anchor_right = 0.0
+		anchor_bottom = 0.0
+		position = top_left
+
+	func _clamp_to_canvas(top_left: Vector2) -> Vector2:
+		var vp := get_viewport().get_visible_rect().size
+		if vp.x > size.x and vp.y > size.y:
+			top_left.x = clampf(top_left.x, 0.0, vp.x - size.x)
+			top_left.y = clampf(top_left.y, 0.0, vp.y - size.y)
+		return top_left
 
 	func _save_layout() -> void:
 		var p := get_parent()
@@ -120,7 +136,11 @@ class JumpButton extends Button:
 	var _press_pos := Vector2.ZERO
 	var _finger_pos := Vector2.ZERO
 	var _move_mode := false
-	var _grab_offset := Vector2.ZERO
+	# Same delta-based dragging as StickControl (see its comment):
+	# never divide by get_viewport_rect().size, it is wrong on the
+	# phone web build and used to teleport the button off-screen.
+	var _press_finger_pos := Vector2.ZERO
+	var _press_top_left := Vector2.ZERO
 	var _sb_normal: StyleBoxFlat
 	var _sb_move: StyleBoxFlat
 
@@ -156,7 +176,8 @@ class JumpButton extends Button:
 				_press_time = Time.get_ticks_msec()
 				_press_pos = get_global_rect().position + event.position
 				_finger_pos = _press_pos
-				_grab_offset = _press_pos - get_global_rect().position
+				_press_finger_pos = _press_pos
+				_press_top_left = get_global_rect().position
 			else:
 				if _pressed:
 					if _move_mode:
@@ -174,12 +195,20 @@ class JumpButton extends Button:
 				_drag_to(_finger_pos)
 
 	func _drag_to(finger: Vector2) -> void:
-		var top_left := finger - _grab_offset
-		var vp := get_viewport_rect().size
-		var at := clampf(top_left.y / vp.y, 0.08, 0.85)
-		anchor_top = at
-		anchor_bottom = at
-		position = Vector2(top_left.x - anchor_left * vp.x, 0)
+		var top_left := _press_top_left + (finger - _press_finger_pos)
+		top_left = _clamp_to_canvas(top_left)
+		anchor_left = 0.0
+		anchor_top = 0.0
+		anchor_right = 0.0
+		anchor_bottom = 0.0
+		position = top_left
+
+	func _clamp_to_canvas(top_left: Vector2) -> Vector2:
+		var vp := get_viewport().get_visible_rect().size
+		if vp.x > size.x and vp.y > size.y:
+			top_left.x = clampf(top_left.x, 0.0, vp.x - size.x)
+			top_left.y = clampf(top_left.y, 0.0, vp.y - size.y)
+		return top_left
 
 	func _save_layout() -> void:
 		var p := get_parent()
@@ -226,8 +255,10 @@ func get_move_vector() -> Vector2:
 
 func save_layout() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("joystick", "anchor_left", _joystick.anchor_left)
 	cfg.set_value("joystick", "anchor_top", _joystick.anchor_top)
 	cfg.set_value("joystick", "position", _joystick.position)
+	cfg.set_value("jump", "anchor_left", _jump_button.anchor_left)
 	cfg.set_value("jump", "anchor_top", _jump_button.anchor_top)
 	cfg.set_value("jump", "position", _jump_button.position)
 	cfg.save(LAYOUT_PATH)
@@ -237,9 +268,15 @@ func _load_layout() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(LAYOUT_PATH) != OK:
 		return
+	_joystick.anchor_left = float(cfg.get_value("joystick", "anchor_left", 0.0))
+	_joystick.anchor_right = _joystick.anchor_left
 	_joystick.anchor_top = float(cfg.get_value("joystick", "anchor_top", 0.60))
 	_joystick.anchor_bottom = _joystick.anchor_top
 	_joystick.position = cfg.get_value("joystick", "position", Vector2(24, 0))
+	_joystick.position = _joystick._clamp_to_canvas(_joystick.position)
+	_jump_button.anchor_left = float(cfg.get_value("jump", "anchor_left", 1.0))
+	_jump_button.anchor_right = _jump_button.anchor_left
 	_jump_button.anchor_top = float(cfg.get_value("jump", "anchor_top", 0.60))
 	_jump_button.anchor_bottom = _jump_button.anchor_top
 	_jump_button.position = cfg.get_value("jump", "position", Vector2(-194, 0))
+	_jump_button.position = _jump_button._clamp_to_canvas(_jump_button.position)
