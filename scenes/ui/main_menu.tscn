@@ -1,0 +1,46 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/help_panel.tscn" id="2"]
+
+[node name="MainMenu" type="CanvasLayer"]
+layer = 9
+script = ExtResource("1")
+
+[node name="Bg" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.08, 0.14, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="VBox" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/VBox"]
+text = "失落島嶼"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/VBox"]
+text = "遺忘的文明"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="Center/VBox"]
+text = "在霧散之前，記住這座島。"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(280, 60)
+text = "繼續遊戲"
+
+[node name="NewGameButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(280, 60)
+text = "新遊戲"
+
+[node name="HelpButton" type="Button" parent="Center/VBox"]
+custom_minimum_size = Vector2(280, 60)
+text = "操作說明"
+
+[node name="HelpPanel" parent="." instance=ExtResource("2")]
