@@ -1,0 +1,13 @@
+# Godot 4.x
+.godot/
+*.import
+export/
+*.pck
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+*.tmp
