@@ -38,6 +38,25 @@ jobs:
           ls -lh assets/models/
           test "$(ls assets/models/*.glb | wc -l)" = "11" || (echo "ERROR: expected 11 GLB files" && exit 1)
 
+      - name: Download PBR textures (Poly Haven, CC0)
+        run: |
+          set -e
+          # The terrain splat shader (shaders/terrain_splat.gdshader)
+          # samples these textures. They are NOT committed to the repo
+          # (the GitHub App cannot push binary files), so CI downloads
+          # them from Poly Haven on every build. See
+          # assets/textures/PROVENANCE.md for the full source list.
+          mkdir -p assets/textures
+          BASE="https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k"
+          for slug in coast_sand_01 brown_mud_leaves_01 aerial_rocks_02 sandstone_blocks_05 bark_brown_02; do
+            curl -fL -o "assets/textures/${slug}_diff_1k.jpg" "${BASE}/${slug}/${slug}_diff_1k.jpg"
+          done
+          for slug in coast_sand_01 brown_mud_leaves_01 aerial_rocks_02 sandstone_blocks_05; do
+            curl -fL -o "assets/textures/${slug}_nor_gl_1k.jpg" "${BASE}/${slug}/${slug}_nor_gl_1k.jpg"
+          done
+          ls -lh assets/textures/
+          test "$(ls assets/textures/*.jpg | wc -l)" = "9" || (echo "ERROR: expected 9 texture JPGs" && exit 1)
+
       - name: Setup Godot 4.7.2
         uses: chickensoft-games/setup-godot@v2
         with:
