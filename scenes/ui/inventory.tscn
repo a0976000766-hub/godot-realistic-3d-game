@@ -1,0 +1,157 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.04, 0.1, 0.17, 0.92)
+border_color = Color(0.85, 0.68, 0.25, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 16.0
+content_margin_top = 14.0
+content_margin_right = 16.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_popup"]
+bg_color = Color(0.04, 0.1, 0.17, 0.97)
+border_color = Color(0.85, 0.68, 0.25, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+
+[node name="InventoryUI" type="CanvasLayer"]
+visible = false
+layer = 8
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.05, 0.09, 0.78)
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -260.0
+offset_right = 380.0
+offset_bottom = 260.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+text = "背包"
+horizontal_alignment = 1
+
+[node name="MainRow" type="HBoxContainer" parent="Panel/VBox"]
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftCol" type="VBoxContainer" parent="Panel/VBox/MainRow"]
+custom_minimum_size = Vector2(230, 0)
+theme_override_constants/separation = 8
+
+[node name="RuneTitle" type="Label" parent="Panel/VBox/MainRow/LeftCol"]
+text = "符文"
+
+[node name="RuneRowTide" type="HBoxContainer" parent="Panel/VBox/MainRow/LeftCol"]
+theme_override_constants/separation = 8
+
+[node name="RuneNameTide" type="Label" parent="Panel/VBox/MainRow/LeftCol/RuneRowTide"]
+size_flags_horizontal = 3
+text = "潮汐符文"
+
+[node name="RuneStateTide" type="Label" parent="Panel/VBox/MainRow/LeftCol/RuneRowTide"]
+text = "未獲得"
+
+[node name="RuneRowLight" type="HBoxContainer" parent="Panel/VBox/MainRow/LeftCol"]
+theme_override_constants/separation = 8
+
+[node name="RuneNameLight" type="Label" parent="Panel/VBox/MainRow/LeftCol/RuneRowLight"]
+size_flags_horizontal = 3
+text = "光之符文"
+
+[node name="RuneStateLight" type="Label" parent="Panel/VBox/MainRow/LeftCol/RuneRowLight"]
+text = "未獲得"
+
+[node name="RuneRowMechanism" type="HBoxContainer" parent="Panel/VBox/MainRow/LeftCol"]
+theme_override_constants/separation = 8
+
+[node name="RuneNameMechanism" type="Label" parent="Panel/VBox/MainRow/LeftCol/RuneRowMechanism"]
+size_flags_horizontal = 3
+text = "機關符文"
+
+[node name="RuneStateMechanism" type="Label" parent="Panel/VBox/MainRow/LeftCol/RuneRowMechanism"]
+text = "未獲得"
+
+[node name="RuneHint" type="Label" parent="Panel/VBox/MainRow/LeftCol"]
+text = "符文拾取後永久持有，不可丟棄。"
+autowrap_mode = 2
+
+[node name="VSeparator" type="VSeparator" parent="Panel/VBox/MainRow"]
+
+[node name="RightCol" type="VBoxContainer" parent="Panel/VBox/MainRow"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FragTitle" type="Label" parent="Panel/VBox/MainRow/RightCol"]
+text = "碎片（0 / 8）"
+
+[node name="FragScroll" type="ScrollContainer" parent="Panel/VBox/MainRow/RightCol"]
+custom_minimum_size = Vector2(0, 300)
+size_flags_vertical = 3
+
+[node name="FragList" type="VBoxContainer" parent="Panel/VBox/MainRow/RightCol/FragScroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CloseButton" type="Button" parent="Panel/VBox"]
+custom_minimum_size = Vector2(0, 52)
+text = "關閉"
+
+[node name="ReadPopup" type="PanelContainer" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -170.0
+offset_right = 300.0
+offset_bottom = 170.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_popup")
+
+[node name="VBox" type="VBoxContainer" parent="ReadPopup"]
+theme_override_constants/separation = 10
+
+[node name="ReadTitle" type="Label" parent="ReadPopup/VBox"]
+text = "碎片"
+autowrap_mode = 2
+
+[node name="ReadBody" type="Label" parent="ReadPopup/VBox"]
+size_flags_vertical = 3
+text = "…"
+autowrap_mode = 2
+
+[node name="ReadClose" type="Button" parent="ReadPopup/VBox"]
+custom_minimum_size = Vector2(0, 48)
+text = "關閉"
