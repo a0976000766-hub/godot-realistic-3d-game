@@ -15,10 +15,15 @@ func _init() -> void:
 		quit(1)
 		return
 	var cube: Node = instance.get_node_or_null("Cube")
-	var camera: Node = instance.get_node_or_null("Camera3D")
-	if cube == null or camera == null:
-		printerr("FAIL: Cube or Camera3D missing")
+	var player: Node = instance.get_node_or_null("Player")
+	if cube == null or player == null:
+		printerr("FAIL: Cube or Player missing")
 		quit(1)
 		return
-	print("PASS: main scene loads, Cube and Camera3D present")
+	var camera: Node = player.get_node_or_null("Camera3D")
+	if camera == null:
+		printerr("FAIL: Player Camera3D missing")
+		quit(1)
+		return
+	print("PASS: main scene loads, Cube and Player with Camera3D present")
 	quit(0)
