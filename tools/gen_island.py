@@ -142,6 +142,14 @@ def main():
         ext_id[a] = "%d" % (i + 1)
         lines.append('[ext_resource type="PackedScene" path="res://assets/models/%s.glb" id="%s"]' % (a, ext_id[a]))
     lines.append('[ext_resource type="Script" path="res://scripts/island/terrain_collision.gd" id="terrain_col"]')
+    # Visual upgrade (Phase 5): terrain splat shader + animated water.
+    # Textures are Poly Haven CC0, downloaded at build time by the
+    # workflow (see assets/textures/PROVENANCE.md); they are NOT
+    # committed to the repo because the GitHub App cannot push binaries.
+    lines.append('[ext_resource type="Shader" path="res://shaders/terrain_splat.gdshader" id="shader_terrain"]')
+    lines.append('[ext_resource type="Shader" path="res://shaders/water.gdshader" id="shader_water"]')
+    for tex in ["coast_sand_01_diff_1k", "brown_mud_leaves_01_diff_1k", "aerial_rocks_02_diff_1k"]:
+        lines.append('[ext_resource type="Texture2D" path="res://assets/textures/%s.jpg" id="tex_%s"]' % (tex, tex))
     lines.append("")
     # shape sub-resources (collected during emit; placeholder count fixed below)
     shape_ids = []
@@ -154,11 +162,21 @@ def main():
     body.append("")
     body.append('[node name="TerrainMesh" parent="Terrain" instance=ExtResource("1")]')
     body.append("")
-    # Ocean: simple translucent plane at y=0.15
+    # NOTE: the terrain GLB's root is a plain Node3D wrapper; the real
+    # mesh is its child "Terrain" (MeshInstance3D, 3 surfaces). The
+    # splat shader must be overridden on THAT child node — overrides
+    # on the wrapper Node3D are silently ignored (found 2026-12-12
+    # when the first splat render showed flat colours).
+    body.append('[node name="Terrain" parent="Terrain/TerrainMesh"]')
+    body.append("surface_material_override/0 = SubResource(\"ShaderMaterial_terrain\")")
+    body.append("surface_material_override/1 = SubResource(\"ShaderMaterial_terrain\")")
+    body.append("surface_material_override/2 = SubResource(\"ShaderMaterial_terrain\")")
+    body.append("")
+    # Ocean: animated water shader (plane subdivided so waves show)
     body.append('[node name="Ocean" type="MeshInstance3D" parent="."]')
     body.append("transform = " + t3(0, 0.15, 0))
     body.append("mesh = SubResource(\"PlaneMesh_ocean\")")
-    body.append("surface_material_override/0 = SubResource(\"StandardMaterial3D_ocean\")")
+    body.append("surface_material_override/0 = SubResource(\"ShaderMaterial_water\")")
     body.append("")
     for zone, items in [("Beach", BEACH), ("Forest", FOREST), ("Ruins", RUINS), ("Temple", TEMPLE)]:
         body.append('[node name="%s" type="Node3D" parent="."]' % zone)
@@ -169,12 +187,17 @@ def main():
     sub = []
     sub.append('[sub_resource type="PlaneMesh" id="PlaneMesh_ocean"]')
     sub.append("size = Vector2(400, 400)")
+    sub.append("subdivide_width = 48")
+    sub.append("subdivide_depth = 48")
     sub.append("")
-    sub.append('[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ocean"]')
-    sub.append("transparency = 1")
-    sub.append("albedo_color = Color(0.1, 0.35, 0.55, 0.75)")
-    sub.append("roughness = 0.3")
-    sub.append("metallic = 0.1")
+    sub.append('[sub_resource type="ShaderMaterial" id="ShaderMaterial_terrain"]')
+    sub.append("shader = ExtResource(\"shader_terrain\")")
+    sub.append("shader_parameter/albedo_sand = ExtResource(\"tex_coast_sand_01_diff_1k\")")
+    sub.append("shader_parameter/albedo_grass = ExtResource(\"tex_brown_mud_leaves_01_diff_1k\")")
+    sub.append("shader_parameter/albedo_rock = ExtResource(\"tex_aerial_rocks_02_diff_1k\")")
+    sub.append("")
+    sub.append('[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]')
+    sub.append("shader = ExtResource(\"shader_water\")")
     sub.append("")
     seen = {}
     for kind, dims in shape_ids:
