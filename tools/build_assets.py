@@ -52,8 +52,9 @@ MAT = {
     "rock":  make_material("Rock",  (0.45, 0.42, 0.38), 0.95),
     "stone": make_material("Stone", (0.55, 0.53, 0.48), 0.85),
     "wood":  make_material("Wood",  (0.45, 0.30, 0.16), 0.9),
-    "trunk": make_material("Trunk", (0.35, 0.24, 0.14), 0.95),
-    "leaf":  make_material("Leaf",  (0.16, 0.45, 0.14), 0.9),
+    "trunk": make_material("Trunk", (0.42, 0.30, 0.18), 0.95),
+    "leaf":  make_material("Leaf",  (0.20, 0.55, 0.18), 0.9,
+                            emission=(0.06, 0.28, 0.06), emission_strength=0.9),
     "fern":  make_material("Fern",  (0.20, 0.50, 0.22), 0.9),
     "rune":  make_material("Rune",  (0.10, 0.55, 0.65), 0.4,
                             emission=(0.10, 0.80, 0.90), emission_strength=2.0),
@@ -135,22 +136,33 @@ def build_terrain():
 # ---------------------------------------------------------------- props
 def build_palm_tree():
     objs = []
-    # curved trunk: 3 stacked cylinders with slight offsets
-    objs.append(cyl("TrunkLow", 0.22, 0.18, 2.0, (0, 0, 1.0), verts=8, mat=MAT["trunk"]))
-    objs.append(cyl("TrunkMid", 0.18, 0.15, 2.0, (0.15, 0, 2.9), rot=(0, -0.08, 0), verts=8, mat=MAT["trunk"]))
-    objs.append(cyl("TrunkTop", 0.15, 0.12, 1.8, (0.35, 0, 4.6), rot=(0, -0.12, 0), verts=8, mat=MAT["trunk"]))
-    # 7 flat frond blades fanning out from the top, tilted down
-    for i in range(7):
-        yaw = i * (2 * math.pi / 7) + 0.3
-        frond = box("Frond%d" % i, (2.8, 0.55, 0.06),
-                    (0.35 + 1.1 * math.cos(yaw), 1.1 * math.sin(yaw), 5.3),
+    # Single tapered trunk: the old 3-segment trunk (offsets 0.15/0.35)
+    # read as disjointed zigzag steps on the phone. One smooth trunk.
+    objs.append(cyl("Trunk", 0.26, 0.13, 5.0, (0, 0, 2.5), verts=10, mat=MAT["trunk"]))
+    # Green crown shaft where the fronds attach, hides the trunk/frond joint.
+    objs.append(cyl("Crown", 0.15, 0.11, 0.8, (0, 0, 5.0), verts=8, mat=MAT["leaf"]))
+    # 9 fronds, each in two segments so the blade curves down instead of
+    # sticking out as one flat plank (the old flat boxes looked like a
+    # windmill). Inner segment lifts out, outer segment droops down.
+    import math as _math
+    for i in range(9):
+        yaw = i * (2 * _math.pi / 9) + 0.2
+        length = 2.7 + 0.35 * ((i * 37) % 3) / 2.0
+        cx, sy = _math.cos(yaw), _math.sin(yaw)
+        inner = box("FrondIn%d" % i, (length * 0.55, 0.85, 0.07),
+                    (cx * length * 0.28, sy * length * 0.28, 5.25),
                     rot=(0, 0, yaw), mat=MAT["leaf"])
-        frond.rotation_euler = (0.45 * math.sin(yaw), -0.45 * math.cos(yaw), yaw)
-        objs.append(frond)
-    # coconuts
+        inner.rotation_euler = (-0.25 * sy, 0.25 * cx, yaw)
+        objs.append(inner)
+        outer = box("FrondOut%d" % i, (length * 0.6, 0.7, 0.06),
+                    (cx * length * 0.78, sy * length * 0.78, 4.95),
+                    rot=(0, 0, yaw), mat=MAT["leaf"])
+        outer.rotation_euler = (0.55 * sy, -0.55 * cx, yaw)
+        objs.append(outer)
+    # coconuts, slightly bigger and lower so they read under the crown
     for dx, dy in [(0.3, 0.25), (0.55, -0.15), (0.2, -0.35)]:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.16,
-                                             location=(0.35 + dx, dy, 5.0))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.18,
+                                             location=(0.35 + dx, dy, 4.85))
         c = bpy.context.active_object
         c.name = "Coconut"
         c.data.materials.append(MAT["wood"])
