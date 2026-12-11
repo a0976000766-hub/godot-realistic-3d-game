@@ -5,6 +5,11 @@ export/
 *.pck
 *.zip
 
+# PBR textures (Poly Haven CC0) are downloaded at build time by the
+# workflow into assets/textures/ — never commit the binary JPGs,
+# the GitHub App cannot push them.
+assets/textures/*.jpg
+
 # OS
 .DS_Store
 Thumbs.db
