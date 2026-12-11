@@ -1,0 +1,62 @@
+name: Web Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+
+      - name: Godot version
+        run: godot --version
+
+      - name: Headless import
+        run: godot --headless --import
+
+      - name: GDScript check
+        run: godot --headless --check-only --script res://scripts/main.gd
+
+      - name: Headless smoke test
+        run: godot --headless --script res://tests/test_main.gd
+
+      - name: Export Web
+        run: godot --headless --export-release "Web" build/web/index.html
+
+      - name: List build output
+        run: ls -lh build/web/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
