@@ -21,6 +21,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Blender and generate island assets
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+          blender --version
+          blender --background --python tools/build_assets.py
+          python3 tools/gen_island.py
+          ls -lh assets/models/
+
       - name: Setup Godot 4.7.2
         uses: chickensoft-games/setup-godot@v2
         with:
