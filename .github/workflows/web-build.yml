@@ -23,12 +23,20 @@ jobs:
 
       - name: Install Blender and generate island assets
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq blender
-          blender --version
-          blender --background --python tools/build_assets.py
+          set -e
+          # NOTE: do NOT use apt blender — Ubuntu's blender 5.0.1 ships a
+          # Python without numpy, so the glTF exporter fails with
+          # "ModuleNotFoundError: No module named 'numpy'" and no GLB is
+          # produced (yet the step still shows green). Use the official
+          # Blender 4.5.16 LTS tarball, the same version verified locally.
+          curl -L -o /tmp/blender.tar.xz https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.16-linux-x64.tar.xz
+          echo "23432b064977908beb1ab4b7f32f024e7331105c875c187dce002aff84b10c11  /tmp/blender.tar.xz" | sha256sum -c -
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          /tmp/blender-4.5.16-linux-x64/blender --version
+          /tmp/blender-4.5.16-linux-x64/blender --background --python tools/build_assets.py
           python3 tools/gen_island.py
           ls -lh assets/models/
+          test "$(ls assets/models/*.glb | wc -l)" = "11" || (echo "ERROR: expected 11 GLB files" && exit 1)
 
       - name: Setup Godot 4.7.2
         uses: chickensoft-games/setup-godot@v2
