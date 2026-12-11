@@ -78,8 +78,27 @@ func _ready() -> void:
 	_jump_button.anchor_top = 0.60
 	_jump_button.anchor_right = 1.0
 	_jump_button.anchor_bottom = 0.60
-	_jump_button.position = Vector2(-164, 0)
-	_jump_button.size = Vector2(140, 140)
+	_jump_button.position = Vector2(-194, 0)
+	_jump_button.size = Vector2(170, 170)
+	# The default theme renders as a tiny dark square with unreadable
+	# text on phones: give it a big font, white text, and a round
+	# semi-transparent teal face so it reads as a button at a glance.
+	_jump_button.add_theme_font_size_override("font_size", 64)
+	_jump_button.add_theme_color_override("font_color", Color(1, 1, 1))
+	_jump_button.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.45, 0.55, 0.78)
+	sb.set_corner_radius_all(85)
+	sb.content_margin_left = 8.0
+	sb.content_margin_right = 8.0
+	sb.content_margin_top = 8.0
+	sb.content_margin_bottom = 8.0
+	_jump_button.add_theme_stylebox_override("normal", sb)
+	_jump_button.add_theme_stylebox_override("hover", sb)
+	_jump_button.add_theme_stylebox_override("focus", sb)
+	var sb_pressed := sb.duplicate() as StyleBoxFlat
+	sb_pressed.bg_color = Color(0.05, 0.6, 0.7, 0.9)
+	_jump_button.add_theme_stylebox_override("pressed", sb_pressed)
 	_jump_button.pressed.connect(func() -> void: jump_requested.emit())
 	add_child(_jump_button)
 
