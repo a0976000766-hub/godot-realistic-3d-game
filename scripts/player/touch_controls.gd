@@ -1,0 +1,84 @@
+extends CanvasLayer
+## Touch controls for mobile: a virtual joystick (bottom left)
+## and a jump button (bottom right). Hidden on non-touch
+## devices. The joystick applies a radial deadzone (0.2) and
+## rescales past it, per the input-systems skill.
+
+signal jump_requested
+
+const DEADZONE := 0.2
+const STICK_RADIUS := 110.0
+
+
+class StickControl extends Control:
+	var move_vector := Vector2.ZERO
+	var _drag_index := -1
+	var _knob_offset := Vector2.ZERO
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(260, 260)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _draw() -> void:
+		var center := size * 0.5
+		draw_circle(center, 110.0, Color(1, 1, 1, 0.12))
+		draw_arc(center, 110.0, 0, TAU, 48, Color(1, 1, 1, 0.35), 3.0)
+		draw_circle(center + _knob_offset, 48.0, Color(1, 1, 1, 0.30))
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			var touch := event as InputEventScreenTouch
+			if touch.pressed:
+				_drag_index = touch.index
+				_update_knob(touch.position)
+			elif touch.index == _drag_index:
+				_drag_index = -1
+				_knob_offset = Vector2.ZERO
+				move_vector = Vector2.ZERO
+				queue_redraw()
+		elif event is InputEventScreenDrag:
+			var drag := event as InputEventScreenDrag
+			if drag.index == _drag_index:
+				_update_knob(drag.position)
+
+	func _update_knob(local_pos: Vector2) -> void:
+		var center := size * 0.5
+		var offset := local_pos - center
+		if offset.length() > STICK_RADIUS:
+			offset = offset.normalized() * STICK_RADIUS
+		_knob_offset = offset
+		var raw := offset / STICK_RADIUS
+		var mag := raw.length()
+		if mag <= DEADZONE:
+			move_vector = Vector2.ZERO
+		else:
+			var scaled := minf((mag - DEADZONE) / (1.0 - DEADZONE), 1.0)
+			move_vector = raw / mag * scaled
+		queue_redraw()
+
+
+var _joystick: StickControl
+var _jump_button: Button
+
+
+func _ready() -> void:
+	layer = 10
+	visible = false
+	_joystick = StickControl.new()
+	_joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_joystick.position = Vector2(24, -284)
+	_joystick.size = Vector2(260, 260)
+	add_child(_joystick)
+	_jump_button = Button.new()
+	_jump_button.text = "跳"
+	_jump_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_jump_button.position = Vector2(-164, -284)
+	_jump_button.size = Vector2(140, 140)
+	_jump_button.pressed.connect(func() -> void: jump_requested.emit())
+	add_child(_jump_button)
+
+
+func get_move_vector() -> Vector2:
+	if _joystick:
+		return _joystick.move_vector
+	return Vector2.ZERO
