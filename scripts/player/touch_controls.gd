@@ -268,15 +268,37 @@ func _load_layout() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(LAYOUT_PATH) != OK:
 		return
-	_joystick.anchor_left = float(cfg.get_value("joystick", "anchor_left", 0.0))
-	_joystick.anchor_right = _joystick.anchor_left
-	_joystick.anchor_top = float(cfg.get_value("joystick", "anchor_top", 0.60))
-	_joystick.anchor_bottom = _joystick.anchor_top
-	_joystick.position = cfg.get_value("joystick", "position", Vector2(24, 0))
-	_joystick.position = _joystick._clamp_to_canvas(_joystick.position)
-	_jump_button.anchor_left = float(cfg.get_value("jump", "anchor_left", 1.0))
-	_jump_button.anchor_right = _jump_button.anchor_left
-	_jump_button.anchor_top = float(cfg.get_value("jump", "anchor_top", 0.60))
-	_jump_button.anchor_bottom = _jump_button.anchor_top
-	_jump_button.position = cfg.get_value("jump", "position", Vector2(-194, 0))
-	_jump_button.position = _jump_button._clamp_to_canvas(_jump_button.position)
+	# The first movable-controls build saved broken positions
+	# (joystick at the top, jump button off-screen) into the
+	# browser's storage. Loading them back re-applies the bug,
+	# so any saved position whose centre is outside the visible
+	# rect is discarded and that control falls back to default.
+	var j_al := float(cfg.get_value("joystick", "anchor_left", 0.0))
+	var j_at := float(cfg.get_value("joystick", "anchor_top", 0.60))
+	var j_pos: Vector2 = cfg.get_value("joystick", "position", Vector2(24, 0))
+	if _saved_rect_ok(j_al, j_at, j_pos, _joystick.size):
+		_joystick.anchor_left = j_al
+		_joystick.anchor_right = j_al
+		_joystick.anchor_top = j_at
+		_joystick.anchor_bottom = j_at
+		_joystick.position = j_pos
+		_joystick.position = _joystick._clamp_to_canvas(_joystick.position)
+	var b_al := float(cfg.get_value("jump", "anchor_left", 1.0))
+	var b_at := float(cfg.get_value("jump", "anchor_top", 0.60))
+	var b_pos: Vector2 = cfg.get_value("jump", "position", Vector2(-194, 0))
+	if _saved_rect_ok(b_al, b_at, b_pos, _jump_button.size):
+		_jump_button.anchor_left = b_al
+		_jump_button.anchor_right = b_al
+		_jump_button.anchor_top = b_at
+		_jump_button.anchor_bottom = b_at
+		_jump_button.position = b_pos
+		_jump_button.position = _jump_button._clamp_to_canvas(_jump_button.position)
+
+
+func _saved_rect_ok(anchor_left: float, anchor_top: float, pos: Vector2, sz: Vector2) -> bool:
+	var vp := get_viewport().get_visible_rect().size
+	if vp.x <= sz.x or vp.y <= sz.y:
+		return true
+	var cx := anchor_left * vp.x + pos.x + sz.x * 0.5
+	var cy := anchor_top * vp.y + pos.y + sz.y * 0.5
+	return cx >= 0.0 and cx <= vp.x and cy >= 0.0 and cy <= vp.y
