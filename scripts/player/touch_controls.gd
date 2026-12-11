@@ -66,13 +66,13 @@ func _ready() -> void:
 	visible = false
 	_joystick = StickControl.new()
 	_joystick.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_joystick.position = Vector2(24, -284)
+	_joystick.position = Vector2(24, -380)
 	_joystick.size = Vector2(260, 260)
 	add_child(_joystick)
 	_jump_button = Button.new()
 	_jump_button.text = "跳"
 	_jump_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_jump_button.position = Vector2(-164, -284)
+	_jump_button.position = Vector2(-164, -380)
 	_jump_button.size = Vector2(140, 140)
 	_jump_button.pressed.connect(func() -> void: jump_requested.emit())
 	add_child(_jump_button)
