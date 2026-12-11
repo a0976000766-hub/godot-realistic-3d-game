@@ -14,10 +14,10 @@ func _init() -> void:
 		printerr("FAIL: could not instantiate main scene")
 		quit(1)
 		return
-	var cube: Node = instance.get_node_or_null("Cube")
 	var player: Node = instance.get_node_or_null("Player")
-	if cube == null or player == null:
-		printerr("FAIL: Cube or Player missing")
+	var island: Node = instance.get_node_or_null("Island")
+	if player == null or island == null:
+		printerr("FAIL: Player or Island missing")
 		quit(1)
 		return
 	var camera: Node = player.get_node_or_null("Camera3D")
@@ -25,5 +25,5 @@ func _init() -> void:
 		printerr("FAIL: Player Camera3D missing")
 		quit(1)
 		return
-	print("PASS: main scene loads, Cube and Player with Camera3D present")
+	print("PASS: main scene loads, Player with Camera3D and Island present")
 	quit(0)
