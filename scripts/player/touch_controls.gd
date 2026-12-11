@@ -10,6 +10,7 @@ extends CanvasLayer
 ## user://touch_layout.cfg so it survives reloads.
 
 signal jump_requested
+signal interact_requested
 
 const DEADZONE := 0.2
 const STICK_RADIUS := 110.0
@@ -131,6 +132,8 @@ class StickControl extends Control:
 class JumpButton extends Button:
 	signal tapped
 
+	var accent_color := Color(0.05, 0.45, 0.55, 0.78)
+	var accent_pressed_color := Color(0.05, 0.6, 0.7, 0.9)
 	var _pressed := false
 	var _press_time := 0
 	var _press_pos := Vector2.ZERO
@@ -148,7 +151,7 @@ class JumpButton extends Button:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		set_process(true)
 		_sb_normal = StyleBoxFlat.new()
-		_sb_normal.bg_color = Color(0.05, 0.45, 0.55, 0.78)
+		_sb_normal.bg_color = accent_color
 		_sb_normal.set_corner_radius_all(85)
 		_sb_move = StyleBoxFlat.new()
 		_sb_move.bg_color = Color(0.85, 0.6, 0.05, 0.85)
@@ -157,7 +160,7 @@ class JumpButton extends Button:
 		add_theme_stylebox_override("hover", _sb_normal)
 		add_theme_stylebox_override("focus", _sb_normal)
 		var sb_pressed := _sb_normal.duplicate() as StyleBoxFlat
-		sb_pressed.bg_color = Color(0.05, 0.6, 0.7, 0.9)
+		sb_pressed.bg_color = accent_pressed_color
 		add_theme_stylebox_override("pressed", sb_pressed)
 
 	func _process(_delta: float) -> void:
@@ -218,6 +221,7 @@ class JumpButton extends Button:
 
 var _joystick: StickControl
 var _jump_button: JumpButton
+var _interact_button: JumpButton
 
 
 func _ready() -> void:
@@ -244,7 +248,31 @@ func _ready() -> void:
 	_jump_button.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
 	_jump_button.tapped.connect(func() -> void: jump_requested.emit())
 	add_child(_jump_button)
+	# Interact button (4a): left of the jump button, same movable
+	# JumpButton behaviour (long-press 0.5 s to drag, layout saved).
+	# Hidden until something is in range; main.gd toggles it.
+	_interact_button = JumpButton.new()
+	_interact_button.text = "互動"
+	_interact_button.accent_color = Color(0.72, 0.55, 0.12, 0.85)
+	_interact_button.accent_pressed_color = Color(0.85, 0.68, 0.25, 0.95)
+	_interact_button.anchor_left = 1.0
+	_interact_button.anchor_top = 0.60
+	_interact_button.anchor_right = 1.0
+	_interact_button.anchor_bottom = 0.60
+	_interact_button.position = Vector2(-350, 0)
+	_interact_button.size = Vector2(140, 140)
+	_interact_button.add_theme_font_size_override("font_size", 40)
+	_interact_button.add_theme_color_override("font_color", Color(1, 1, 1))
+	_interact_button.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
+	_interact_button.tapped.connect(func() -> void: interact_requested.emit())
+	_interact_button.visible = false
+	add_child(_interact_button)
 	_load_layout()
+
+
+func set_interact_visible(v: bool) -> void:
+	if _interact_button:
+		_interact_button.visible = v
 
 
 func get_move_vector() -> Vector2:
@@ -261,6 +289,9 @@ func save_layout() -> void:
 	cfg.set_value("jump", "anchor_left", _jump_button.anchor_left)
 	cfg.set_value("jump", "anchor_top", _jump_button.anchor_top)
 	cfg.set_value("jump", "position", _jump_button.position)
+	cfg.set_value("interact", "anchor_left", _interact_button.anchor_left)
+	cfg.set_value("interact", "anchor_top", _interact_button.anchor_top)
+	cfg.set_value("interact", "position", _interact_button.position)
 	cfg.save(LAYOUT_PATH)
 
 
@@ -293,6 +324,16 @@ func _load_layout() -> void:
 		_jump_button.anchor_bottom = b_at
 		_jump_button.position = b_pos
 		_jump_button.position = _jump_button._clamp_to_canvas(_jump_button.position)
+	var i_al := float(cfg.get_value("interact", "anchor_left", 1.0))
+	var i_at := float(cfg.get_value("interact", "anchor_top", 0.60))
+	var i_pos: Vector2 = cfg.get_value("interact", "position", Vector2(-350, 0))
+	if _saved_rect_ok(i_al, i_at, i_pos, _interact_button.size):
+		_interact_button.anchor_left = i_al
+		_interact_button.anchor_right = i_al
+		_interact_button.anchor_top = i_at
+		_interact_button.anchor_bottom = i_at
+		_interact_button.position = i_pos
+		_interact_button.position = _interact_button._clamp_to_canvas(_interact_button.position)
 
 
 func _saved_rect_ok(anchor_left: float, anchor_top: float, pos: Vector2, sz: Vector2) -> bool:
