@@ -13,9 +13,9 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // OpenGL but the terrain came out flat white on WebGL, so the
 // fragment-stage MODEL_MATRIX use is not portable. Varyings are the
 // safe pattern on every backend.
-uniform sampler2D albedo_sand : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D albedo_grass : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D albedo_rock : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D albedo_sand : source_color, filter_linear, repeat_enable;
+uniform sampler2D albedo_grass : source_color, filter_linear, repeat_enable;
+uniform sampler2D albedo_rock : source_color, filter_linear, repeat_enable;
 uniform float tex_scale = 0.08; // 1 texture tile per 12.5 m
 uniform float sand_top = 1.8; // below this (plus noise) is beach
 uniform float grass_top = 6.0; // above this is rock highland
