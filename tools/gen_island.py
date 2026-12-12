@@ -122,6 +122,56 @@ def cloud_instances():
             oz = cz - math.sin(yaw) * t * width + rng.uniform(-1.5, 1.5)
             oy = cy + rng.uniform(-1.2, 1.2) + taper * 1.6
             puffs.append((ox, oy, oz, yaw, sx, sy, sz))
+    # Distant layer: bigger, flatter, higher clouds for sky depth.
+    for i in range(7):
+        ang = (i / 7.0) * math.tau + rng.uniform(-0.25, 0.25)
+        radius = rng.uniform(128.0, 168.0)
+        cx, cz = math.cos(ang) * radius, math.sin(ang) * radius
+        cy = rng.uniform(56.0, 82.0)
+        yaw = rng.uniform(0.0, math.tau)
+        width = rng.uniform(42.0, 62.0)
+        n = rng.randint(5, 7)
+        for j in range(n):
+            t = (j / max(1, n - 1)) - 0.5
+            taper = 1.0 - abs(t) * 1.1
+            sx = width * 0.30 * taper * rng.uniform(0.85, 1.15)
+            sy = sx * rng.uniform(0.26, 0.36)
+            sz = sx * rng.uniform(0.6, 0.8)
+            ox = cx + math.cos(yaw) * t * width + rng.uniform(-2.0, 2.0)
+            oz = cz - math.sin(yaw) * t * width + rng.uniform(-2.0, 2.0)
+            oy = cy + rng.uniform(-1.5, 1.5) + taper * 2.2
+            puffs.append((ox, oy, oz, yaw, sx, sy, sz))
+    return puffs
+
+
+def bush_instances():
+    # Stylised blob bushes scattered on the grass zone: clusters of
+    # flattened spheres, one MultiMesh draw call. Deterministic.
+    import random
+    rng = random.Random(20261213)
+    puffs = []
+    placed = 0
+    tries = 0
+    while placed < 42 and tries < 600:
+        tries += 1
+        x = rng.uniform(-62.0, 62.0)
+        z = rng.uniform(-62.0, 62.0)
+        h = terrain_height(x, z)
+        if h < 2.0 or h > 6.2:
+            continue
+        if abs(terrain_height(x + 1.5, z) - h) > 1.1:
+            continue
+        if math.hypot(x + 40.0, z - 40.0) < 5.0:
+            continue  # keep the spawn clearing open
+        placed += 1
+        for _ in range(rng.randint(3, 5)):
+            ox = x + rng.uniform(-1.1, 1.1)
+            oz = z + rng.uniform(-1.1, 1.1)
+            sx = rng.uniform(0.55, 1.35)
+            sy = sx * rng.uniform(0.42, 0.58)
+            sz = sx * rng.uniform(0.7, 0.95)
+            oy = terrain_height(ox, oz) + sy * 0.5
+            puffs.append((ox, oy, oz, rng.uniform(0.0, math.tau), sx, sy, sz))
     return puffs
 
 def cloud_buffer(puffs):
@@ -181,6 +231,7 @@ def main():
         ext_id[a] = "%d" % (i + 1)
         lines.append('[ext_resource type="PackedScene" path="res://assets/models/%s.glb" id="%s"]' % (a, ext_id[a]))
     lines.append('[ext_resource type="Script" path="res://scripts/island/terrain_collision.gd" id="terrain_col"]')
+    lines.append('[ext_resource type="Script" path="res://scripts/island/island_materials.gd" id="island_mats"]')
     # Visual upgrade (Phase 5): terrain splat shader + animated water.
     # Textures are Poly Haven CC0, downloaded at build time by the
     # workflow (see assets/textures/PROVENANCE.md); they are NOT
@@ -194,6 +245,7 @@ def main():
     shape_ids = []
     body = []
     body.append('[node name="Island" type="Node3D"]')
+    body.append("script = ExtResource(\"island_mats\")")
     body.append("")
     # Terrain with runtime concave collision
     body.append('[node name="Terrain" type="StaticBody3D" parent="."]')
@@ -221,6 +273,9 @@ def main():
     body.append('[node name="Clouds" type="MultiMeshInstance3D" parent="."]')
     body.append("cast_shadow = 0")
     body.append("multimesh = SubResource(\"MultiMesh_clouds\")")
+    body.append("")
+    body.append('[node name="Bushes" type="MultiMeshInstance3D" parent="."]')
+    body.append("multimesh = SubResource(\"MultiMesh_bushes\")")
     body.append("")
     for zone, items in [("Beach", BEACH), ("Forest", FOREST), ("Ruins", RUINS), ("Temple", TEMPLE)]:
         body.append('[node name="%s" type="Node3D" parent="."]' % zone)
@@ -263,6 +318,27 @@ def main():
     sub.append("instance_count = %d" % len(puffs))
     sub.append("mesh = SubResource(\"SphereMesh_cloud\")")
     sub.append("buffer = PackedFloat32Array(%s)" % cloud_buffer(puffs))
+    sub.append("")
+    bushes = bush_instances()
+    sub.append('[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bush"]')
+    sub.append("albedo_color = Color(0.08, 0.42, 0.1, 1)")
+    sub.append("roughness = 0.95")
+    sub.append("emission_enabled = true")
+    sub.append("emission = Color(0.02, 0.16, 0.02, 1)")
+    sub.append("emission_energy_multiplier = 0.6")
+    sub.append("")
+    sub.append('[sub_resource type="SphereMesh" id="SphereMesh_bush"]')
+    sub.append("material = SubResource(\"StandardMaterial3D_bush\")")
+    sub.append("radius = 1.0")
+    sub.append("height = 2.0")
+    sub.append("radial_segments = 9")
+    sub.append("rings = 5")
+    sub.append("")
+    sub.append('[sub_resource type="MultiMesh" id="MultiMesh_bushes"]')
+    sub.append("transform_format = 1")
+    sub.append("instance_count = %d" % len(bushes))
+    sub.append("mesh = SubResource(\"SphereMesh_bush\")")
+    sub.append("buffer = PackedFloat32Array(%s)" % cloud_buffer(bushes))
     sub.append("")
     seen = {}
     for kind, dims in shape_ids:

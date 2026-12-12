@@ -16,6 +16,8 @@
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.08, 0.32, 0.72, 1)
 sky_horizon_color = Color(0.45, 0.68, 0.9, 1)
+sun_angle_max = 10.0
+sun_curve = 0.06
 ground_bottom_color = Color(0.05, 0.18, 0.3, 1)
 ground_horizon_color = Color(0.4, 0.62, 0.85, 1)
 
