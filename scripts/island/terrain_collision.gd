@@ -5,6 +5,11 @@ extends StaticBody3D
 ## a hand-authored shape resource. The terrain mesh instance is
 ## placed at identity transform, so mesh-local == body space.
 
+const TERRAIN_SHADER := preload("res://shaders/terrain_splat.gdshader")
+const TEX_SAND := preload("res://assets/textures/coast_sand_01_diff_1k.jpg")
+const TEX_GRASS := preload("res://assets/textures/brown_mud_leaves_01_diff_1k.jpg")
+const TEX_ROCK := preload("res://assets/textures/aerial_rocks_02_diff_1k.jpg")
+
 var _collision_built := false
 
 # NOTE: _enter_tree (not _ready) is used on purpose: the shape is
@@ -19,6 +24,7 @@ func _enter_tree() -> void:
 	if mesh_instance == null:
 		push_error("terrain_collision: no MeshInstance3D found under Terrain")
 		return
+	_apply_terrain_material(mesh_instance)
 	var mesh := mesh_instance.mesh
 	if mesh == null:
 		push_error("terrain_collision: terrain MeshInstance3D has no mesh")
@@ -44,6 +50,23 @@ func _enter_tree() -> void:
 	col.name = "CollisionShape3D"
 	col.shape = shape
 	add_child(col)
+
+
+func _apply_terrain_material(mesh_instance: MeshInstance3D) -> void:
+	# The splat material is applied in code, not only in the scene:
+	# surface_material_override set on a child of the instanced
+	# terrain GLB works when running the project, but is LOST in the
+	# exported web build (verified 2026-12-12 by probing the deployed
+	# PCK: the override was null and the terrain rendered with flat
+	# GLB material colours, no texture grain). Applying it here
+	# guarantees it in every build.
+	var mat := ShaderMaterial.new()
+	mat.shader = TERRAIN_SHADER
+	mat.set_shader_parameter("albedo_sand", TEX_SAND)
+	mat.set_shader_parameter("albedo_grass", TEX_GRASS)
+	mat.set_shader_parameter("albedo_rock", TEX_ROCK)
+	for s in range(mesh_instance.mesh.get_surface_count()):
+		mesh_instance.set_surface_override_material(s, mat)
 
 
 func _find_mesh(node: Node) -> MeshInstance3D:
