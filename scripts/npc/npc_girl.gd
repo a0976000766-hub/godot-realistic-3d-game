@@ -92,7 +92,7 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.randomize()
 	if style == "qiuying":
-		_display_name = "秋颖"
+		_display_name = "秋穎"
 		_greetings.assign(QIUYING_GREETINGS)
 		_daily.assign(QIUYING_DAILY)
 		_hints.assign(QIUYING_HINTS)
@@ -465,7 +465,7 @@ const QIUYING_WAYPOINTS: Array[Vector2] = [
 ]
 
 const QIUYING_GREETINGS: Array[String] = [
-	"你好，我是秋颖！這座島好適合拍照。",
+	"你好，我是秋穎！這座島好適合拍照。",
 	"嗨～你也來探索這座島嗎？",
 	"見到你真好，剛剛的風景超美的。",
 	"你好呀！今天的光線特別好呢。",
@@ -503,11 +503,11 @@ const QIUYING_DANCE: Array[String] = [
 	"風景太美，忍不住跳一段！",
 	"跟著海風的節奏，一起搖擺～",
 	"心情好到想轉圈圈！",
-	"這是秋颖的島嶼之舞！",
+	"這是秋穎的島嶼之舞！",
 ]
 
 
-## 秋颖: high messy bun, black long-sleeve top with choker,
+## 秋穎: high messy bun, black long-sleeve top with choker,
 ## white wide-leg pants with black buttons.
 func _build_model_qiuying() -> void:
 	var skin := _mat(Color(1.0, 0.87, 0.78))

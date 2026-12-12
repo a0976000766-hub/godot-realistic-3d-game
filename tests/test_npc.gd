@@ -55,7 +55,7 @@ func _init() -> void:
 		ok = false
 	else:
 		print("qiuying name=", qy._display_name, " pos=", qy.position)
-		if qy._display_name != "秋颖":
+		if qy._display_name != "秋穎":
 			ok = false
 		qy._target = Vector2(0, 0)
 		qy._state = "walk"
