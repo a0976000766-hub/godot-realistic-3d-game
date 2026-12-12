@@ -1,5 +1,5 @@
 extends Node3D
-## 小汐 — a fellow traveler NPC who wanders the island and talks.
+## 小汐 — national-level food appraiser NPC who wanders the island and talks.
 ## The model is built in code from primitives (stylised low-poly:
 ## long black hair, white blouse, navy pleated skirt, white socks,
 ## black loafers, shoulder bag with a plush charm), so no extra GLB
@@ -21,38 +21,40 @@ const WAYPOINTS: Array[Vector2] = [
 ]
 
 const GREETINGS: Array[String] = [
-	"你好呀！今天海風很舒服呢。",
-	"嗨～你也來散步嗎？",
-	"看到你真好，島上熱鬧多了。",
-	"你好！吃過早餐了嗎？",
+	"你好呀！我是小汐，國家級美食鑑定家。",
+	"嗨～聞到香味了嗎？這座島不簡單喔。",
+	"看到你真好！今天想鑑定什麼好吃的？",
+	"你好！吃過早餐了嗎？營養要均衡喔。",
 ]
 
 const DAILY: Array[String] = [
-	"今天天氣真好，雲朵好大朵。",
-	"海浪的聲音聽著就想睡午覺。",
-	"我剛剛在沙灘撿到一顆漂亮的貝殼。",
-	"棕櫚樹的影子下最涼快了。",
+	"鑑定完畢！這顆椰子甜度清爽，我給 92 分。",
+	"海灘的烤魚香氣……火候剛好，95 分！",
+	"森林裡的野果酸甜平衡，值得一嚐，88 分。",
+	"海水這麼清，貝類一定鮮甜，鑑定中……",
+	"棕櫚樹下的陰涼，最適合野餐了。",
 	"肚子有點餓，好想吃椰子喔。",
-	"這座島的風，總是帶著一點鹹味。",
-	"你看，遠方的海和天空連成一片了。",
-	"走路的時候哼歌，心情會變好喔。",
-	"我的包包吊飾是幸運符，陪我很久了。",
-	"傍晚的夕陽一定很漂亮，要一起看嗎？",
-	"森林裡有好多蕨類，綠油油的。",
-	"鞋子沾到沙子了，抖一抖就好。",
-	"不知道今天會不會下雨呢。",
-	"站在高處看島，形狀像一隻烏龜。",
+	"這座島的食材等級，是國家級的喔。",
+	"鑑定家的鼻子告訴我，附近有好吃的。",
+	"新鮮就是最好的調味，這是我的信條。",
+	"夕陽配海鮮，浪漫又美味，100 分！",
+	"蕨類嫩芽川燙一下，是山珍等級。",
+	"我的包包吊飾是幸運符，陪我吃遍各地。",
+	"不知道今天海邊會沖上什麼好食材呢。",
+	"走路的時候想菜單，靈感源源不絕。",
+	"鑑定報告：這片沙灘適合辦海鮮燒烤派對。",
+	"鹽分、鮮味、香氣，三者平衡才是王道。",
 ]
 
 const HINTS: Array[String] = [
 	"聽說島上有三顆符文，分別在海灘、森林和遺跡。",
 	"神殿的門好像需要三顆符文才能打開。",
-	"海灘那顆是潮汐符文，藍藍的很漂亮。",
+	"海灘那顆是潮汐符文，藍藍的像冰鎮飲料。",
 	"森林深處有光之符文，晚上會發光喔。",
 	"遺跡那邊有機關符文，小心別迷路。",
-	"島上散落著一些發光的碎片，記錄著以前的故事。",
+	"島上散落著發光碎片，記錄著以前的故事。",
 	"任務卡會告訴你方向，迷路就看它。",
-	"走累了就休息，存檔會記住你的進度。",
+	"探索前先吃飽，體力是冒險的本錢。",
 	"神殿在島的中央，站在沙灘就看得到。",
 ]
 
@@ -374,9 +376,9 @@ func _build_model() -> void:
 
 func _build_labels() -> void:
 	var name_label := Label3D.new()
-	name_label.text = "小汐"
+	name_label.text = "小汐・國家級美食鑑定家"
 	name_label.position = Vector3(0, 2.02, 0)
-	name_label.font_size = 54
+	name_label.font_size = 44
 	name_label.pixel_size = 0.004
 	name_label.modulate = Color(1.0, 0.95, 0.80)
 	name_label.outline_size = 12
