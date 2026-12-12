@@ -49,5 +49,25 @@ func _init() -> void:
 		print("spawn height=", h)
 		if h < 0.0 or h > 3.0:
 			ok = false
+	var qy: Node3D = inst.get_node_or_null("NpcQiuying")
+	if qy == null:
+		print("FAIL: NpcQiuying missing")
+		ok = false
+	else:
+		print("qiuying name=", qy._display_name, " pos=", qy.position)
+		if qy._display_name != "秋颖":
+			ok = false
+		qy._target = Vector2(0, 0)
+		qy._state = "walk"
+		var qbefore: Vector3 = qy.position
+		for i in 30:
+			qy._process(0.05)
+		if qbefore.distance_to(qy.position) < 0.5:
+			ok = false
+		qy._start_dance()
+		for i in 40:
+			qy._process(0.05)
+		if absf(qy._arm_l.rotation.z) < 1.0:
+			ok = false
 	print("PASS: npc girl exists, model, wander, dialogue" if ok else "FAIL: npc checks")
 	quit()

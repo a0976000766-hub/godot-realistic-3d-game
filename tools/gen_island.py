@@ -282,6 +282,11 @@ def main():
     body.append('[node name="NpcGirl" type="Node3D" parent="."]')
     body.append("script = ExtResource(\"npc_girl\")")
     body.append("")
+    # 秋颖: second wandering, talking NPC (same script, other style).
+    body.append('[node name="NpcQiuying" type="Node3D" parent="."]')
+    body.append("script = ExtResource(\"npc_girl\")")
+    body.append('style = "qiuying"')
+    body.append("")
     for zone, items in [("Beach", BEACH), ("Forest", FOREST), ("Ruins", RUINS), ("Temple", TEMPLE)]:
         body.append('[node name="%s" type="Node3D" parent="."]' % zone)
         body.append("")

@@ -7,6 +7,8 @@ extends Node3D
 ## waypoints, pauses to look around, waves when the player comes
 ## near, chats in daily lines that fit the island, and gives hints.
 
+@export var style := "gourmet" # "gourmet" | "qiuying"
+
 const WALK_SPEED := 1.55
 const TURN_SPEED := 2.6
 const GREET_RANGE := 4.2
@@ -78,16 +80,40 @@ var _ambient_timer := 8.0
 var _was_near := false
 var _chat_index := 0
 var _dance_phase := 0.0
+var _display_name := "國家級美食鑒定家"
+var _greetings: Array[String] = []
+var _daily: Array[String] = []
+var _hints: Array[String] = []
+var _dance_lines: Array[String] = []
+var _waypoints: Array[Vector2] = []
 var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	_rng.randomize()
-	_build_model()
+	if style == "qiuying":
+		_display_name = "秋颖"
+		_greetings.assign(QIUYING_GREETINGS)
+		_daily.assign(QIUYING_DAILY)
+		_hints.assign(QIUYING_HINTS)
+		_dance_lines.assign(QIUYING_DANCE)
+		_waypoints.assign(QIUYING_WAYPOINTS)
+		_build_model_qiuying()
+	else:
+		_greetings.assign(GREETINGS)
+		_daily.assign(DAILY)
+		_hints.assign(HINTS)
+		_dance_lines.assign(DANCE_LINES)
+		_waypoints.assign(WAYPOINTS)
+		_build_model()
 	_build_labels()
 	_player = _find_player()
-	position = Vector3(-37.0, terrain_height(-37.0, 43.0), 43.0)
-	rotation.y = 0.8
+	if style == "qiuying":
+		position = Vector3(-14.0, terrain_height(-14.0, 26.0), 26.0)
+		rotation.y = -0.6
+	else:
+		position = Vector3(-37.0, terrain_height(-37.0, 43.0), 43.0)
+		rotation.y = 0.8
 	_pick_target()
 
 
@@ -174,7 +200,7 @@ func _start_dance() -> void:
 	_state = "dance"
 	_state_timer = 6.5
 	_dance_phase = 0.0
-	_say(DANCE_LINES[_rng.randi() % DANCE_LINES.size()], 4.0)
+	_say(_dance_lines[_rng.randi() % _dance_lines.size()], 4.0)
 
 
 func _do_dance(delta: float) -> void:
@@ -196,8 +222,8 @@ func _do_dance(delta: float) -> void:
 	_leg_r.rotation.x = maxf(0.0, -beat) * 0.65
 	_head.rotation.z = beat2 * 0.18
 	_head.rotation.y = beat * 0.22
-	_skirt.rotation.z = beat * 0.14
-	_hair_back.rotation.x = 0.10 + absf(beat) * 0.08
+	if _skirt: _skirt.rotation.z = beat * 0.14
+	if _hair_back: _hair_back.rotation.x = 0.10 + absf(beat) * 0.08
 	_state_timer -= delta
 	if _state_timer <= 0.0:
 		_body.rotation = Vector3.ZERO
@@ -207,7 +233,7 @@ func _do_dance(delta: float) -> void:
 		_leg_l.rotation.x = 0.0
 		_leg_r.rotation.x = 0.0
 		_head.rotation = Vector3.ZERO
-		_skirt.rotation.z = 0.0
+		if _skirt: _skirt.rotation.z = 0.0
 		_pick_target()
 		_state = "walk"
 
@@ -219,8 +245,8 @@ func _animate_walk() -> void:
 	_arm_l.rotation.x = -s * 0.42
 	_arm_r.rotation.x = s * 0.42
 	_body.position.y = absf(cos(_walk_phase)) * 0.035
-	_skirt.rotation.z = s * 0.045
-	_hair_back.rotation.x = 0.06 + cos(_walk_phase) * 0.03
+	if _skirt: _skirt.rotation.z = s * 0.045
+	if _hair_back: _hair_back.rotation.x = 0.06 + cos(_walk_phase) * 0.03
 	_head.rotation.y = sin(_walk_phase * 0.5) * 0.08
 
 
@@ -234,7 +260,7 @@ func _animate_idle(delta: float) -> void:
 		_arm_r.rotation.x = -sin(t * 1.4) * 0.05
 	_body.position.y = sin(t * 1.8) * 0.008
 	_head.rotation.y = sin(t * 0.45) * 0.35
-	_skirt.rotation.z = sin(t * 1.1) * 0.015
+	if _skirt: _skirt.rotation.z = sin(t * 1.1) * 0.015
 
 
 func _update_player_interaction(delta: float) -> void:
@@ -246,7 +272,7 @@ func _update_player_interaction(delta: float) -> void:
 	var near := dist < GREET_RANGE
 	if near and not _was_near:
 		_face_player()
-		_say(GREETINGS[_rng.randi() % GREETINGS.size()], 4.0)
+		_say(_greetings[_rng.randi() % _greetings.size()], 4.0)
 		_state = "wave"
 		_state_timer = 1.8
 	_was_near = near
@@ -254,15 +280,15 @@ func _update_player_interaction(delta: float) -> void:
 		_face_player()
 		if Input.is_action_just_pressed("interact"):
 			var pool: Array[String] = []
-			pool.append_array(DAILY)
-			pool.append_array(HINTS)
+			pool.append_array(_daily)
+			pool.append_array(_hints)
 			_say(pool[_chat_index % pool.size()], 5.0)
 			_chat_index += 1
 	_ambient_timer -= delta
 	if _ambient_timer <= 0.0:
 		_ambient_timer = _rng.randf_range(15.0, 26.0)
 		if dist < AMBIENT_RANGE and _bubble_timer <= 0.0:
-			_say(DAILY[_rng.randi() % DAILY.size()], 4.0)
+			_say(_daily[_rng.randi() % _daily.size()], 4.0)
 
 
 func _face_player() -> void:
@@ -285,7 +311,7 @@ func _update_bubble(delta: float) -> void:
 
 
 func _pick_target() -> void:
-	_target = WAYPOINTS[_rng.randi() % WAYPOINTS.size()]
+	_target = _waypoints[_rng.randi() % _waypoints.size()]
 
 
 func _turn_toward(current: float, desired: float, max_step: float) -> float:
@@ -431,9 +457,130 @@ func _build_model() -> void:
 	_part(bag, _capsule(0.038, 0.11), _mat(Color(0.25, 0.38, 0.75)), Vector3(-0.06, -0.26, -0.03))
 
 
+const QIUYING_WAYPOINTS: Array[Vector2] = [
+	Vector2(-14, 26), Vector2(-20, 8), Vector2(-8, -4),
+	Vector2(4, -16), Vector2(16, -26), Vector2(30, -20),
+	Vector2(12, 8), Vector2(-2, 30), Vector2(-30, 38),
+	Vector2(24, 14), Vector2(0, -30), Vector2(-24, -14),
+]
+
+const QIUYING_GREETINGS: Array[String] = [
+	"你好，我是秋颖！這座島好適合拍照。",
+	"嗨～你也來探索這座島嗎？",
+	"見到你真好，剛剛的風景超美的。",
+	"你好呀！今天的光線特別好呢。",
+]
+
+const QIUYING_DAILY: Array[String] = [
+	"丸子頭綁好，探索起來最方便了。",
+	"這裡的海天一色，怎麼拍都好看。",
+	"我喜歡黑白配，簡單又耐看。",
+	"森林裡的光影，像天然的濾鏡。",
+	"走累了就坐下來，聽聽海浪聲。",
+	"島上的雲朵形狀，每天都不一樣。",
+	"白色寬褲走路很舒服，適合探險。",
+	"夕陽的時候，整座島都是金色的。",
+	"風吹過來的時候，頭髮會亂飛，哈哈。",
+	"這裡安靜得只剩下鳥叫和海浪。",
+	"每個轉角都有新風景，捨不得停下來。",
+	"今天也要把島上的美景都記在心裡。",
+	"神殿的石柱很有年代感，好有故事。",
+	"沙灘上的腳印，是我們來過的證明。",
+]
+
+const QIUYING_HINTS: Array[String] = [
+	"聽說三顆符文分別在海灘、森林和遺跡。",
+	"神殿大門需要三顆符文才能開啟喔。",
+	"發光的碎片記錄著這座島以前的故事。",
+	"迷路的時候，看任務卡的方向提示。",
+	"遺跡那邊的石牆，紋路很值得細看。",
+	"森林深處的光之符文，晚上最明顯。",
+	"探索前記得存檔，進度才不會不見。",
+	"站在高處，整座島的形狀一覽無遺。",
+]
+
+const QIUYING_DANCE: Array[String] = [
+	"風景太美，忍不住跳一段！",
+	"跟著海風的節奏，一起搖擺～",
+	"心情好到想轉圈圈！",
+	"這是秋颖的島嶼之舞！",
+]
+
+
+## 秋颖: high messy bun, black long-sleeve top with choker,
+## white wide-leg pants with black buttons.
+func _build_model_qiuying() -> void:
+	var skin := _mat(Color(1.0, 0.87, 0.78))
+	var hair := _mat(Color(0.10, 0.08, 0.09), 0.6)
+	var black_top := _mat(Color(0.07, 0.07, 0.09), 0.75)
+	var white_pants := _mat(Color(0.96, 0.95, 0.92))
+	var black := _mat(Color(0.05, 0.05, 0.06), 0.5)
+	var pink := _mat(Color(1.0, 0.62, 0.66))
+	var silver := _mat(Color(0.85, 0.87, 0.90), 0.35)
+
+	_body = Node3D.new()
+	add_child(_body)
+
+	# White wide-leg pants (pivot at hip) + black shoes.
+	for side in [-1.0, 1.0]:
+		var leg := Node3D.new()
+		leg.position = Vector3(0.095 * side, 0.92, 0.0)
+		_body.add_child(leg)
+		_part(leg, _cylinder(0.105, 0.135, 0.84), white_pants, Vector3(0, -0.42, 0))
+		_part(leg, _box(Vector3(0.10, 0.07, 0.24)), black, Vector3(0, -0.885, -0.04))
+		if side < 0.0:
+			_leg_l = leg
+		else:
+			_leg_r = leg
+	# Waistband + black buttons down the front.
+	_part(_body, _cylinder(0.185, 0.195, 0.14), white_pants, Vector3(0, 0.97, 0))
+	for i in 4:
+		_part(_body, _sphere(0.018), black, Vector3(0, 1.00 - i * 0.055, -0.188))
+	_part(_body, _sphere(0.020), black, Vector3(-0.13, 1.02, -0.145))
+	_part(_body, _sphere(0.020), black, Vector3(0.13, 1.02, -0.145))
+
+	# Black long-sleeve top + skin band + choker with studs.
+	_part(_body, _cylinder(0.165, 0.15, 0.40), black_top, Vector3(0, 1.24, 0))
+	_part(_body, _cylinder(0.13, 0.15, 0.09), skin, Vector3(0, 1.465, 0))
+	_part(_body, _cylinder(0.085, 0.085, 0.055), black, Vector3(0, 1.545, 0))
+	for i in 7:
+		var a := -0.9 + i * 0.3
+		_part(_body, _sphere(0.011), silver, Vector3(sin(a) * 0.088, 1.545, -cos(a) * 0.088))
+
+	# Arms in black sleeves (pivot at shoulder).
+	for side in [-1.0, 1.0]:
+		var arm := Node3D.new()
+		arm.position = Vector3(0.205 * side, 1.40, 0.0)
+		arm.rotation.z = 0.10 * side
+		_body.add_child(arm)
+		_part(arm, _capsule(0.055, 0.52), black_top, Vector3(0, -0.26, 0))
+		_part(arm, _sphere(0.052), skin, Vector3(0, -0.55, 0))
+		if side < 0.0:
+			_arm_l = arm
+		else:
+			_arm_r = arm
+
+	# Head: face, red lips, high messy bun, wispy strands.
+	_head = Node3D.new()
+	_head.position = Vector3(0, 1.54, 0)
+	_body.add_child(_head)
+	_part(_head, _sphere(0.155), skin, Vector3(0, 0.12, 0))
+	_part(_head, _sphere(0.019), black, Vector3(-0.054, 0.135, -0.141))
+	_part(_head, _sphere(0.019), black, Vector3(0.054, 0.135, -0.141))
+	_part(_head, _sphere(0.028), pink, Vector3(-0.092, 0.075, -0.120), Vector3(1, 0.7, 0.35))
+	_part(_head, _sphere(0.028), pink, Vector3(0.092, 0.075, -0.120), Vector3(1, 0.7, 0.35))
+	_part(_head, _sphere(0.020), _mat(Color(0.82, 0.25, 0.32)), Vector3(0, 0.045, -0.145), Vector3(1.3, 0.55, 0.4))
+	_part(_head, _sphere(0.170), hair, Vector3(0, 0.175, 0.035), Vector3(1.0, 1.0, 1.0))
+	_part(_head, _sphere(0.115), hair, Vector3(0, 0.345, 0.045), Vector3(1.05, 0.95, 1.05))
+	_part(_head, _sphere(0.075), hair, Vector3(0.05, 0.40, 0.02))
+	_part(_head, _capsule(0.030, 0.30), hair, Vector3(-0.145, -0.02, -0.03))
+	_part(_head, _capsule(0.030, 0.30), hair, Vector3(0.145, -0.02, -0.03))
+	_hair_back = _part(_body, _capsule(0.10, 0.30), hair, Vector3(0, 1.52, 0.12), Vector3(1.1, 1.0, 0.6))
+
+
 func _build_labels() -> void:
 	var name_label := Label3D.new()
-	name_label.text = "國家級美食鑒定家"
+	name_label.text = _display_name
 	name_label.position = Vector3(0, 2.02, 0)
 	name_label.font_size = 38
 	name_label.pixel_size = 0.004

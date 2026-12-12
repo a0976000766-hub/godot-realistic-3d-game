@@ -266,6 +266,10 @@ multimesh = SubResource("MultiMesh_bushes")
 [node name="NpcGirl" type="Node3D" parent="."]
 script = ExtResource("npc_girl")
 
+[node name="NpcQiuying" type="Node3D" parent="."]
+script = ExtResource("npc_girl")
+style = "qiuying"
+
 [node name="Beach" type="Node3D" parent="."]
 
 [node name="Shipwreck" type="StaticBody3D" parent="Beach"]
