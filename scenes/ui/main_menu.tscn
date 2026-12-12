@@ -32,15 +32,15 @@ text = "在霧散之前，記住這座島。"
 horizontal_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(280, 60)
+custom_minimum_size = Vector2(340, 76)
 text = "繼續遊戲"
 
 [node name="NewGameButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(280, 60)
+custom_minimum_size = Vector2(340, 76)
 text = "新遊戲"
 
 [node name="HelpButton" type="Button" parent="Center/VBox"]
-custom_minimum_size = Vector2(280, 60)
+custom_minimum_size = Vector2(340, 76)
 text = "操作說明"
 
 [node name="HelpPanel" parent="." instance=ExtResource("2")]
