@@ -15,7 +15,7 @@ func _ready() -> void:
 	layer = 9
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	UiTheme.style_label($Center/VBox/Title, 32, UiTheme.GOLD)
+	UiTheme.style_label($Center/VBox/Title, 40, UiTheme.GOLD)
 	for name in ["ResumeButton", "SaveButton", "LoadButton", "HelpButton", "QuitButton"]:
 		UiTheme.style_button($Center/VBox.get_node(name))
 	$Center/VBox/ResumeButton.pressed.connect(func() -> void: resume_pressed.emit())
