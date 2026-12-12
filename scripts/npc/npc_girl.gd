@@ -1,5 +1,5 @@
 extends Node3D
-## 小汐 — national-level food appraiser NPC who wanders the island and talks.
+## 國家級美食鑒定家 — national-level food appraiser NPC who wanders the island and talks.
 ## The model is built in code from primitives (stylised low-poly:
 ## long black hair, white blouse, navy pleated skirt, white socks,
 ## black loafers, shoulder bag with a plush charm), so no extra GLB
@@ -21,7 +21,7 @@ const WAYPOINTS: Array[Vector2] = [
 ]
 
 const GREETINGS: Array[String] = [
-	"你好呀！我是小汐，國家級美食鑑定家。",
+	"你好呀！我是國家級美食鑒定家。",
 	"嗨～聞到香味了嗎？這座島不簡單喔。",
 	"看到你真好！今天想鑑定什麼好吃的？",
 	"你好！吃過早餐了嗎？營養要均衡喔。",
@@ -433,7 +433,7 @@ func _build_model() -> void:
 
 func _build_labels() -> void:
 	var name_label := Label3D.new()
-	name_label.text = "小汐・國家級美食鑑定家"
+	name_label.text = "國家級美食鑒定家"
 	name_label.position = Vector3(0, 2.02, 0)
 	name_label.font_size = 44
 	name_label.pixel_size = 0.004
