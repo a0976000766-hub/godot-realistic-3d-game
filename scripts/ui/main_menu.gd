@@ -17,7 +17,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiTheme.style_label($Center/VBox/Title, 64, UiTheme.GOLD)
 	UiTheme.style_label($Center/VBox/Subtitle, 36, UiTheme.TEXT)
-	UiTheme.style_label($Center/VBox/Tagline, 18, UiTheme.DIM)
+	UiTheme.style_label($Center/VBox/Tagline, 24, UiTheme.DIM)
 	UiTheme.style_button(_continue_button)
 	UiTheme.style_button(_new_game_button)
 	UiTheme.style_button(_help_button)
