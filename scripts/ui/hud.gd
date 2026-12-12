@@ -37,12 +37,12 @@ func _ready() -> void:
 		unlit.set_corner_radius_all(8)
 		_rune_styles[rune_id] = {"lit": lit, "unlit": unlit}
 		var label: Label = slot.get_node("Label")
-		UiTheme.style_label(label, 28, UiTheme.TEXT)
-	UiTheme.style_label(_quest_title, 20, UiTheme.GOLD)
-	UiTheme.style_label(_quest_objective, 18, UiTheme.TEXT)
-	UiTheme.style_label(_quest_direction, 16, UiTheme.HINT)
-	UiTheme.style_label(_prompt_label, 20, UiTheme.HINT)
-	UiTheme.style_label(_toast_label, 20, UiTheme.GOLD)
+		UiTheme.style_label(label, 40, UiTheme.TEXT)
+	UiTheme.style_label(_quest_title, 30, UiTheme.GOLD)
+	UiTheme.style_label(_quest_objective, 26, UiTheme.TEXT)
+	UiTheme.style_label(_quest_direction, 24, UiTheme.HINT)
+	UiTheme.style_label(_prompt_label, 30, UiTheme.HINT)
+	UiTheme.style_label(_toast_label, 30, UiTheme.GOLD)
 	UiTheme.style_button(_inventory_button)
 	UiTheme.style_button(_pause_button)
 	_inventory_button.visible = _is_touch
@@ -67,7 +67,7 @@ func refresh_runes() -> void:
 		# PanelContainer's theme item is "panel", not "normal".
 		slot.add_theme_stylebox_override("panel", _rune_styles[rune_id]["lit" if lit else "unlit"])
 		var label: Label = slot.get_node("Label")
-		UiTheme.style_label(label, 28, UiTheme.TEXT if lit else UiTheme.DIM)
+		UiTheme.style_label(label, 40, UiTheme.TEXT if lit else UiTheme.DIM)
 
 
 func refresh_quest(player_pos: Vector3, keep_pos: bool = false) -> void:
