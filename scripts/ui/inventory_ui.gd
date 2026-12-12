@@ -26,14 +26,14 @@ func _ready() -> void:
 	visible = false
 	UiTheme.style_button($Panel/VBox/CloseButton)
 	UiTheme.style_button($ReadPopup/VBox/ReadClose)
-	UiTheme.style_label($Panel/VBox/Title, 26, UiTheme.GOLD)
-	UiTheme.style_label($Panel/VBox/MainRow/LeftCol/RuneTitle, 20, UiTheme.GOLD)
-	UiTheme.style_label(_frag_count, 20, UiTheme.GOLD)
-	UiTheme.style_label($ReadPopup/VBox/ReadTitle, 22, UiTheme.GOLD)
-	UiTheme.style_label($ReadPopup/VBox/ReadBody, 18, UiTheme.TEXT)
+	UiTheme.style_label($Panel/VBox/Title, 36, UiTheme.GOLD)
+	UiTheme.style_label($Panel/VBox/MainRow/LeftCol/RuneTitle, 28, UiTheme.GOLD)
+	UiTheme.style_label(_frag_count, 28, UiTheme.GOLD)
+	UiTheme.style_label($ReadPopup/VBox/ReadTitle, 30, UiTheme.GOLD)
+	UiTheme.style_label($ReadPopup/VBox/ReadBody, 26, UiTheme.TEXT)
 	for rune_id in Inventory.RUNE_ORDER:
 		var name_label: Label = get_node("Panel/VBox/MainRow/LeftCol/RuneRow" + rune_id.capitalize() + "/RuneName" + rune_id.capitalize())
-		UiTheme.style_label(name_label, 18, UiTheme.TEXT)
+		UiTheme.style_label(name_label, 26, UiTheme.TEXT)
 	$Panel/VBox/CloseButton.pressed.connect(close)
 	$ReadPopup/VBox/ReadClose.pressed.connect(func() -> void: _read_popup.visible = false)
 
@@ -63,10 +63,10 @@ func _refresh() -> void:
 		var state_label: Label = _rune_rows[rune_id]
 		if _inventory.has_rune(rune_id):
 			state_label.text = "已獲得"
-			UiTheme.style_label(state_label, 18, UiTheme.GOLD)
+			UiTheme.style_label(state_label, 26, UiTheme.GOLD)
 		else:
 			state_label.text = "未獲得"
-			UiTheme.style_label(state_label, 18, UiTheme.DIM)
+			UiTheme.style_label(state_label, 26, UiTheme.DIM)
 	_frag_count.text = "碎片（%d / 8）" % _inventory.fragment_count()
 	for child in _frag_list.get_children():
 		child.queue_free()
@@ -77,7 +77,7 @@ func _refresh() -> void:
 		btn.disabled = not owned
 		btn.custom_minimum_size = Vector2(0, 44)
 		UiTheme.style_button(btn)
-		UiTheme.style_label(btn, 18, UiTheme.TEXT)
+		UiTheme.style_label(btn, 26, UiTheme.TEXT)
 		var frag_id: String = frag["id"]
 		btn.pressed.connect(func() -> void: show_fragment(frag_id))
 		_frag_list.add_child(btn)
