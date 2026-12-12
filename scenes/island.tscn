@@ -1,4 +1,4 @@
-[gd_scene load_steps=74 format=3 uid="uid://lostislandmap01"]
+[gd_scene load_steps=75 format=3 uid="uid://lostislandmap01"]
 
 [ext_resource type="PackedScene" path="res://assets/models/terrain.glb" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/palm_tree.glb" id="2"]
@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/altar_stone.glb" id="11"]
 [ext_resource type="Script" path="res://scripts/island/terrain_collision.gd" id="terrain_col"]
 [ext_resource type="Script" path="res://scripts/island/island_materials.gd" id="island_mats"]
+[ext_resource type="Script" path="res://scripts/npc/npc_girl.gd" id="npc_girl"]
 [ext_resource type="Shader" path="res://shaders/terrain_splat.gdshader" id="shader_terrain"]
 [ext_resource type="Shader" path="res://shaders/water.gdshader" id="shader_water"]
 [ext_resource type="Texture2D" path="res://assets/textures/coast_sand_01_diff_1k.jpg" id="tex_coast_sand_01_diff_1k"]
@@ -261,6 +262,9 @@ multimesh = SubResource("MultiMesh_clouds")
 
 [node name="Bushes" type="MultiMeshInstance3D" parent="."]
 multimesh = SubResource("MultiMesh_bushes")
+
+[node name="NpcGirl" type="Node3D" parent="."]
+script = ExtResource("npc_girl")
 
 [node name="Beach" type="Node3D" parent="."]
 

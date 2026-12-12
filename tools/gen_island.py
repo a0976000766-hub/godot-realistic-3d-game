@@ -232,6 +232,7 @@ def main():
         lines.append('[ext_resource type="PackedScene" path="res://assets/models/%s.glb" id="%s"]' % (a, ext_id[a]))
     lines.append('[ext_resource type="Script" path="res://scripts/island/terrain_collision.gd" id="terrain_col"]')
     lines.append('[ext_resource type="Script" path="res://scripts/island/island_materials.gd" id="island_mats"]')
+    lines.append('[ext_resource type="Script" path="res://scripts/npc/npc_girl.gd" id="npc_girl"]')
     # Visual upgrade (Phase 5): terrain splat shader + animated water.
     # Textures are Poly Haven CC0, downloaded at build time by the
     # workflow (see assets/textures/PROVENANCE.md); they are NOT
@@ -276,6 +277,10 @@ def main():
     body.append("")
     body.append('[node name="Bushes" type="MultiMeshInstance3D" parent="."]')
     body.append("multimesh = SubResource(\"MultiMesh_bushes\")")
+    body.append("")
+    # 小汐: wandering, talking NPC (model built in code).
+    body.append('[node name="NpcGirl" type="Node3D" parent="."]')
+    body.append("script = ExtResource(\"npc_girl\")")
     body.append("")
     for zone, items in [("Beach", BEACH), ("Forest", FOREST), ("Ruins", RUINS), ("Temple", TEMPLE)]:
         body.append('[node name="%s" type="Node3D" parent="."]' % zone)

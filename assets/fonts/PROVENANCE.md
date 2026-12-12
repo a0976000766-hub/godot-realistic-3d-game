@@ -5,7 +5,7 @@
 
 - Source: https://github.com/google/fonts (ofl/notosanstc), variable
   font instanced at wght=400 with fontTools, then subset to the
-  characters used by the game's UI text (401 unique characters).
+  characters used by the game's UI text (494 unique characters).
 - Licence: SIL Open Font License 1.1 (OFL). The subset is a modified
   version; it is not sold separately and keeps the Noto name only for
   provenance, per OFL terms for modified versions distributed with
