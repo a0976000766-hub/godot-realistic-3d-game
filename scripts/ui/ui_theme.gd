@@ -52,6 +52,7 @@ static func style_button(b: Button) -> void:
 	b.add_theme_color_override("font_hover_color", TEXT)
 	b.add_theme_color_override("font_pressed_color", GOLD)
 	b.add_theme_color_override("font_disabled_color", DIM)
+	b.add_theme_font_size_override("font_size", 28)
 
 
 static func style_label(l: Control, size: int, color: Color) -> void:
