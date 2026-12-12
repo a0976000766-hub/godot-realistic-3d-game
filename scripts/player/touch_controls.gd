@@ -54,13 +54,18 @@ class StickControl extends Control:
 	func _draw() -> void:
 		var center := size * 0.5
 		if _move_mode:
-			draw_circle(center, 110.0, Color(1, 0.85, 0.2, 0.25))
-			draw_arc(center, 110.0, 0, TAU, 48, Color(1, 0.85, 0.2, 0.9), 5.0)
-			draw_arc(center, 96.0, 0, TAU, 48, Color(1, 0.85, 0.2, 0.5), 2.0)
+			# Repositioning: red base, bright yellow rings, red knob.
+			draw_circle(center, 110.0, Color(0.9, 0.15, 0.1, 0.35))
+			draw_arc(center, 110.0, 0, TAU, 48, Color(1, 0.85, 0.1, 0.95), 6.0)
+			draw_arc(center, 96.0, 0, TAU, 48, Color(1, 0.85, 0.1, 0.6), 3.0)
+			draw_circle(center + _knob_offset, 48.0, Color(0.9, 0.15, 0.1, 0.9))
 		else:
-			draw_circle(center, 110.0, Color(1, 1, 1, 0.12))
-			draw_arc(center, 110.0, 0, TAU, 48, Color(1, 1, 1, 0.35), 3.0)
-		draw_circle(center + _knob_offset, 48.0, Color(1, 1, 1, 0.30))
+			# Normal: yellow base/knob with a red ring, readable on pale ground.
+			draw_circle(center, 110.0, Color(1, 0.8, 0.1, 0.22))
+			draw_arc(center, 110.0, 0, TAU, 48, Color(0.9, 0.15, 0.1, 0.95), 6.0)
+			draw_arc(center, 96.0, 0, TAU, 48, Color(0.9, 0.15, 0.1, 0.5), 3.0)
+			draw_circle(center + _knob_offset, 48.0, Color(1, 0.8, 0.1, 0.9))
+			draw_arc(center + _knob_offset, 48.0, 0, TAU, 48, Color(0.9, 0.15, 0.1, 0.95), 4.0)
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
