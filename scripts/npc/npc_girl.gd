@@ -435,7 +435,7 @@ func _build_labels() -> void:
 	var name_label := Label3D.new()
 	name_label.text = "國家級美食鑒定家"
 	name_label.position = Vector3(0, 2.02, 0)
-	name_label.font_size = 44
+	name_label.font_size = 38
 	name_label.pixel_size = 0.004
 	name_label.modulate = Color(1.0, 0.95, 0.80)
 	name_label.outline_size = 12
@@ -446,9 +446,9 @@ func _build_labels() -> void:
 
 	_bubble = Label3D.new()
 	_bubble.position = Vector3(0, 2.44, 0)
-	_bubble.font_size = 48
+	_bubble.font_size = 40
 	_bubble.pixel_size = 0.0042
-	_bubble.width = 980.0
+	_bubble.width = 720.0
 	_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bubble.modulate = Color(1, 1, 1)
