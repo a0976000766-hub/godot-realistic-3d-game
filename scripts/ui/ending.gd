@@ -14,7 +14,7 @@ func _ready() -> void:
 	visible = false
 	UiTheme.style_label($Center/VBox/Title, 40, UiTheme.GOLD)
 	UiTheme.style_label($Center/VBox/Body, 24, UiTheme.TEXT)
-	UiTheme.style_label(_stats_label, 18, UiTheme.HINT)
+	UiTheme.style_label(_stats_label, 26, UiTheme.HINT)
 	UiTheme.style_button($Center/VBox/BackButton)
 	$Center/VBox/BackButton.pressed.connect(func() -> void: back_to_menu_pressed.emit())
 
