@@ -28,7 +28,7 @@ func _init() -> void:
 		if meshes < 20 or labels != 2:
 			ok = false
 		# Force a walk step and a line of dialogue.
-		npc._pick_target()
+		npc._target = Vector2(0, 0)
 		npc._state = "walk"
 		var before: Vector3 = npc.position
 		for i in 30:
@@ -36,7 +36,12 @@ func _init() -> void:
 		print("moved=", before.distance_to(npc.position))
 		if before.distance_to(npc.position) < 0.5:
 			ok = false
-		npc._say("你好呀！今天海風很舒服呢。", 4.0)
+		npc._start_dance()
+		for i in 40:
+			npc._process(0.05)
+		if absf(npc._arm_l.rotation.z) < 1.0:
+			ok = false
+		npc._say("鑑定完畢！這顆椰子甜度清爽，我給 92 分。", 4.0)
 		if not npc._bubble.visible or npc._bubble.text.is_empty():
 			ok = false
 		# Terrain height sanity at spawn.

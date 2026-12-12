@@ -77,6 +77,7 @@ var _bubble_timer := 0.0
 var _ambient_timer := 8.0
 var _was_near := false
 var _chat_index := 0
+var _dance_phase := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -115,6 +116,8 @@ func _process(delta: float) -> void:
 			_do_walk(delta)
 		"wave":
 			_do_wave(delta)
+		"dance":
+			_do_dance(delta)
 		_:
 			_do_pause(delta)
 
@@ -138,7 +141,10 @@ func _do_pause(delta: float) -> void:
 	_animate_idle(delta)
 	_state_timer -= delta
 	if _state_timer <= 0.0:
-		if _rng.randf() < 0.25:
+		var roll := _rng.randf()
+		if roll < 0.32:
+			_start_dance()
+		elif roll < 0.52:
 			_state = "wave"
 			_state_timer = 1.8
 		else:
@@ -152,6 +158,56 @@ func _do_wave(delta: float) -> void:
 	_state_timer -= delta
 	if _state_timer <= 0.0:
 		_arm_r.rotation.z = 0.0
+		_pick_target()
+		_state = "walk"
+
+
+const DANCE_LINES: Array[String] = [
+	"鑑定到好吃的，就要跳舞慶祝！",
+	"心情好，來跳一段島嶼之舞～",
+	"這是美食鑑定家的慶祝之舞！",
+	"跟著海浪的節奏，一起搖擺吧！",
+]
+
+
+func _start_dance() -> void:
+	_state = "dance"
+	_state_timer = 6.5
+	_dance_phase = 0.0
+	_say(DANCE_LINES[_rng.randi() % DANCE_LINES.size()], 4.0)
+
+
+func _do_dance(delta: float) -> void:
+	_dance_phase += delta * 7.0
+	var p := _dance_phase
+	var beat := sin(p)
+	var beat2 := sin(p * 0.5)
+	# Bounce on the beat, sway hips, spin once in a while.
+	_body.position.y = absf(beat) * 0.09
+	_body.rotation.z = beat * 0.10
+	_body.rotation.y = sin(p * 0.25) * 0.9
+	# Arms up, waving alternately; occasional both-up cheer.
+	_arm_l.rotation.z = 2.45 + sin(p) * 0.55
+	_arm_r.rotation.z = -2.45 + cos(p) * 0.55
+	_arm_l.rotation.x = sin(p * 0.5) * 0.5
+	_arm_r.rotation.x = -sin(p * 0.5) * 0.5
+	# Alternating little kicks and steps.
+	_leg_l.rotation.x = maxf(0.0, beat) * 0.65
+	_leg_r.rotation.x = maxf(0.0, -beat) * 0.65
+	_head.rotation.z = beat2 * 0.18
+	_head.rotation.y = beat * 0.22
+	_skirt.rotation.z = beat * 0.14
+	_hair_back.rotation.x = 0.10 + absf(beat) * 0.08
+	_state_timer -= delta
+	if _state_timer <= 0.0:
+		_body.rotation = Vector3.ZERO
+		_body.position.y = 0.0
+		_arm_l.rotation = Vector3(0, 0, -0.10)
+		_arm_r.rotation = Vector3(0, 0, 0.10)
+		_leg_l.rotation.x = 0.0
+		_leg_r.rotation.x = 0.0
+		_head.rotation = Vector3.ZERO
+		_skirt.rotation.z = 0.0
 		_pick_target()
 		_state = "walk"
 
@@ -172,8 +228,9 @@ func _animate_idle(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	_leg_l.rotation.x = lerpf(_leg_l.rotation.x, 0.0, delta * 6.0)
 	_leg_r.rotation.x = lerpf(_leg_r.rotation.x, 0.0, delta * 6.0)
-	_arm_l.rotation.x = sin(t * 1.4) * 0.05
-	if _state != "wave":
+	if _state != "dance":
+		_arm_l.rotation.x = sin(t * 1.4) * 0.05
+	if _state != "wave" and _state != "dance":
 		_arm_r.rotation.x = -sin(t * 1.4) * 0.05
 	_body.position.y = sin(t * 1.8) * 0.008
 	_head.rotation.y = sin(t * 0.45) * 0.35
