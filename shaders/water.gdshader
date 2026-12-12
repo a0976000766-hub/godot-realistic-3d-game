@@ -10,8 +10,8 @@ render_mode blend_mix, depth_draw_opaque, diffuse_burley, specular_schlick_ggx;
 // passed via a varying. The first version read MODEL_MATRIX in
 // fragment(); that rendered fine on desktop OpenGL but is not
 // portable to WebGL, so the varying pattern is used instead.
-uniform vec4 shallow_color : source_color = vec4(0.15, 0.5, 0.6, 0.7);
-uniform vec4 deep_color : source_color = vec4(0.05, 0.25, 0.45, 0.85);
+uniform vec4 shallow_color : source_color = vec4(0.04, 0.38, 0.58, 0.78);
+uniform vec4 deep_color : source_color = vec4(0.015, 0.16, 0.42, 0.92);
 uniform float wave_height = 0.12;
 uniform float wave_speed = 0.8;
 uniform float wave_scale = 0.15;

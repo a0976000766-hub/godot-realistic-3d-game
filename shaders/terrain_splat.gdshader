@@ -16,7 +16,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 uniform sampler2D albedo_sand : source_color, filter_linear, repeat_enable;
 uniform sampler2D albedo_grass : source_color, filter_linear, repeat_enable;
 uniform sampler2D albedo_rock : source_color, filter_linear, repeat_enable;
-uniform float tex_scale = 0.08; // 1 texture tile per 12.5 m
+uniform float tex_scale = 0.22; // 1 texture tile per ~4.5 m
 uniform float sand_top = 1.8; // below this (plus noise) is beach
 uniform float grass_top = 6.0; // above this is rock highland
 uniform float blend = 0.8; // width of the height bands, in metres
@@ -71,7 +71,18 @@ void fragment() {
 	vec3 sand = texture(albedo_sand, tuv).rgb;
 	vec3 grass = texture(albedo_grass, tuv).rgb;
 	vec3 rock = texture(albedo_rock, tuv).rgb;
-	ALBEDO = sand * w_sand + grass * w_grass + rock * w_rock;
+	// Stylised colour grade: the web Compatibility output lifts
+	// brightness and washes colour out, so pre-saturate here.
+	sand = pow(sand, vec3(1.15)) * vec3(1.06, 0.96, 0.78);
+	grass = pow(grass, vec3(1.1)) * vec3(0.52, 1.08, 0.42);
+	rock = pow(rock, vec3(1.1)) * vec3(0.82, 0.82, 0.88);
+	vec3 albedo = sand * w_sand + grass * w_grass + rock * w_rock;
+	// Procedural detail grain so the ground has visible texture
+	// even where the photo texture itself is subtle.
+	float detail = vnoise(wp.xz * 1.4) * 0.55 + vnoise(wp.xz * 4.2) * 0.45;
+	albedo *= 0.86 + detail * 0.28;
+	float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
+	ALBEDO = mix(vec3(luma), albedo, 1.3);
 	ROUGHNESS = roughness_sand * w_sand + roughness_grass * w_grass + roughness_rock * w_rock;
 	SPECULAR = 0.25;
 }

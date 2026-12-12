@@ -96,6 +96,45 @@ def t3_rot_y(x, y, z, rot_y, scale):
 def _f(v):
     return "%.3f" % v
 
+
+def cloud_instances():
+    # Chunky stylised clouds (reference: low-poly island games):
+    # each cloud is a cluster of flattened sphere puffs, drawn as one
+    # MultiMesh (single draw call). Deterministic placement.
+    import random
+    rng = random.Random(20261212)
+    puffs = []
+    for i in range(11):
+        ang = (i / 11.0) * math.tau + rng.uniform(-0.2, 0.2)
+        radius = rng.uniform(58.0, 112.0)
+        cx, cz = math.cos(ang) * radius, math.sin(ang) * radius
+        cy = rng.uniform(40.0, 62.0)
+        yaw = rng.uniform(0.0, math.tau)
+        width = rng.uniform(19.0, 34.0)
+        n = rng.randint(5, 7)
+        for j in range(n):
+            t = (j / max(1, n - 1)) - 0.5  # -0.5 .. 0.5 along cloud
+            taper = 1.0 - abs(t) * 1.1
+            sx = width * 0.30 * taper * rng.uniform(0.85, 1.15)
+            sy = sx * rng.uniform(0.34, 0.45)
+            sz = sx * rng.uniform(0.62, 0.8)
+            ox = cx + math.cos(yaw) * t * width + rng.uniform(-1.5, 1.5)
+            oz = cz - math.sin(yaw) * t * width + rng.uniform(-1.5, 1.5)
+            oy = cy + rng.uniform(-1.2, 1.2) + taper * 1.6
+            puffs.append((ox, oy, oz, yaw, sx, sy, sz))
+    return puffs
+
+def cloud_buffer(puffs):
+    # MultiMesh TRANSFORM_3D buffer: 12 floats per instance,
+    # basis rows interleaved with origin components.
+    vals = []
+    for (x, y, z, yaw, sx, sy, sz) in puffs:
+        c, s = math.cos(yaw), math.sin(yaw)
+        vals += [c * sx, 0.0, -s * sz, x,
+                 0.0, sy, 0.0, y,
+                 s * sx, 0.0, c * sz, z]
+    return ", ".join("%.3f" % v for v in vals)
+
 def emit_prop(lines, zone, item, ext_id, shape_ids):
     name, asset, x, z, rot_y, scale, col = item
     y = terrain_height(x, z)
@@ -178,6 +217,11 @@ def main():
     body.append("mesh = SubResource(\"PlaneMesh_ocean\")")
     body.append("surface_material_override/0 = SubResource(\"ShaderMaterial_water\")")
     body.append("")
+    # Chunky stylised clouds: one MultiMesh, no collision, no shadows.
+    body.append('[node name="Clouds" type="MultiMeshInstance3D" parent="."]')
+    body.append("cast_shadow = 0")
+    body.append("multimesh = SubResource(\"MultiMesh_clouds\")")
+    body.append("")
     for zone, items in [("Beach", BEACH), ("Forest", FOREST), ("Ruins", RUINS), ("Temple", TEMPLE)]:
         body.append('[node name="%s" type="Node3D" parent="."]' % zone)
         body.append("")
@@ -198,6 +242,27 @@ def main():
     sub.append("")
     sub.append('[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]')
     sub.append("shader = ExtResource(\"shader_water\")")
+    sub.append("")
+    puffs = cloud_instances()
+    sub.append('[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloud"]')
+    sub.append("albedo_color = Color(0.96, 0.98, 1, 1)")
+    sub.append("roughness = 1.0")
+    sub.append("emission_enabled = true")
+    sub.append("emission = Color(0.8, 0.87, 1, 1)")
+    sub.append("emission_energy_multiplier = 0.5")
+    sub.append("")
+    sub.append('[sub_resource type="SphereMesh" id="SphereMesh_cloud"]')
+    sub.append("material = SubResource(\"StandardMaterial3D_cloud\")")
+    sub.append("radius = 1.0")
+    sub.append("height = 2.0")
+    sub.append("radial_segments = 10")
+    sub.append("rings = 5")
+    sub.append("")
+    sub.append('[sub_resource type="MultiMesh" id="MultiMesh_clouds"]')
+    sub.append("transform_format = 1")
+    sub.append("instance_count = %d" % len(puffs))
+    sub.append("mesh = SubResource(\"SphereMesh_cloud\")")
+    sub.append("buffer = PackedFloat32Array(%s)" % cloud_buffer(puffs))
     sub.append("")
     seen = {}
     for kind, dims in shape_ids:
